@@ -14,8 +14,8 @@
             --bg-color: #ffffff;
             --text-color: #000000;
             --subtext-color: #555555;
-            --light-logo: block;
-            --dark-logo: none;
+            /* Invert favicon image color in light mode using CSS filter so it shows up black */
+            --favicon-filter: invert(1) brightness(0);
         }
 
         @media (prefers-color-scheme: dark) {
@@ -23,8 +23,8 @@
                 --bg-color: #000000;
                 --text-color: #ffffff;
                 --subtext-color: #aaaaaa;
-                --light-logo: none;
-                --dark-logo: block;
+                /* Keep favicon white in dark mode */
+                --favicon-filter: none;
             }
         }
 
@@ -64,17 +64,11 @@
             text-align: center;
         }
 
-        .logo {
-            width: 200px;
+        .favicon-logo {
+            width: 80px;
             height: auto;
-        }
-
-        .logo-light {
-            display: var(--light-logo);
-        }
-
-        .logo-dark {
-            display: var(--dark-logo);
+            filter: var(--favicon-filter);
+            transition: filter 0.3s ease;
         }
 
         h1 {
@@ -105,11 +99,8 @@
     <canvas id="webgl-canvas"></canvas>
 
     <div class="container">
-        <!-- Light Mode Logo inside assets folder -->
-        <img src="assets/logo lightmode.png" alt="Timber Games Logo" class="logo logo-light">
-        
-        <!-- Dark Mode Logo inside assets folder -->
-        <img src="assets/logo darkmode.png" alt="Timber Games Logo" class="logo logo-dark">
+        <!-- Using the Favicon as the main page icon -->
+        <img src="assets/favicon dark.png" alt="Timber Games Icon" class="favicon-logo">
 
         <!-- Text Content -->
         <h1>Timber Games</h1>
@@ -126,7 +117,6 @@
             console.warn('WebGL not supported!');
         }
 
-        // Vertex shader
         const vsSource = `
             attribute vec4 a_position;
             void main() {
@@ -134,7 +124,6 @@
             }
         `;
 
-        // Fragment shader creating a smooth gradient grid/wave effect
         const fsSource = `
             precision mediump float;
             uniform vec2 u_resolution;
@@ -146,7 +135,6 @@
                 vec2 st = gl_FragCoord.xy / u_resolution.xy;
                 vec2 mouse = u_mouse / u_resolution.xy;
                 
-                // Create wave distortion based on time and mouse
                 float wave = sin(st.x * 10.0 + u_time * 1.5) * cos(st.y * 10.0 + u_time * 1.2);
                 float dist = distance(st, mouse);
                 float ripple = smoothstep(0.4, 0.0, dist) * 0.2;
