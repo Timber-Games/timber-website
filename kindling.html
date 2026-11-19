@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Timber Games Kindling | Newsletter</title>
+    <title>Timber Games Kindling | Articles & Announcements</title>
     
     <link rel="icon" type="image/png" href="assets/favicon light.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="assets/favicon dark.png" media="(prefers-color-scheme: dark)">
@@ -56,7 +56,7 @@
             overflow-x: hidden;
         }
 
-        #webgl-canvas {
+        #webgl-bg {
             position: fixed;
             top: 0;
             left: 0;
@@ -69,7 +69,7 @@
         .page-wrapper {
             position: relative;
             z-index: 1;
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 0 40px;
             display: flex;
@@ -78,11 +78,7 @@
         }
 
         main {
-            padding: 180px 0 100px 0;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            padding: 160px 0 80px 0;
         }
 
         .eyebrow {
@@ -91,7 +87,7 @@
             letter-spacing: 0.08em;
             text-transform: uppercase;
             color: var(--subtext-color);
-            margin-bottom: 20px;
+            margin-bottom: 24px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -109,60 +105,64 @@
         h1 {
             font-family: 'Newsreader', Georgia, serif;
             font-weight: 400;
-            font-size: clamp(2.5rem, 4vw, 3.8rem);
-            line-height: 1.15;
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            line-height: 1.12;
             letter-spacing: -0.02em;
-            margin: 0 0 20px 0;
+            margin: 0 0 60px 0;
         }
 
-        .lead {
-            font-size: 1.05rem;
-            line-height: 1.6;
-            color: var(--subtext-color);
-            max-width: 48ch;
-            margin: 0 0 40px 0;
-        }
-
-        .subscribe-form {
+        /* Article Stream */
+        .article-feed {
             display: flex;
-            gap: 12px;
-            width: 100%;
-            max-width: 440px;
+            flex-direction: column;
+            gap: 48px;
+            padding-bottom: 100px;
         }
 
-        .subscribe-input {
-            flex: 1;
+        .article-card {
             background-color: var(--surface-color);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 14px 18px;
-            font-family: inherit;
-            font-size: 0.9rem;
+            border-radius: 12px;
+            padding: 40px;
+            transition: transform 0.2s ease;
+        }
+
+        .article-meta {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .article-card h2 {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+            margin: 0 0 16px 0;
+            line-height: 1.2;
+        }
+
+        .article-card p {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: var(--subtext-color);
+            margin: 0 0 24px 0;
+        }
+
+        .read-more {
+            font-size: 0.85rem;
+            font-weight: 600;
             color: var(--text-color);
-            outline: none;
-            transition: border-color 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .subscribe-input:focus {
-            border-color: var(--accent-color);
-        }
-
-        .btn-subscribe {
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
-            border: none;
-            border-radius: 8px;
-            padding: 14px 24px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        .btn-subscribe:hover {
-            opacity: 0.88;
-            transform: translateY(-1px);
+        .read-more:hover {
+            opacity: 0.7;
         }
 
         footer {
@@ -185,21 +185,25 @@
 </head>
 <body>
 
-    <canvas id="webgl-canvas"></canvas>
+    <canvas id="webgl-bg"></canvas>
     <div id="navbar-placeholder"></div>
 
     <div class="page-wrapper">
         <main>
-            <div class="eyebrow">Timber Games Kindling</div>
-            <h1>Dispatches from the studio.</h1>
-            <p class="lead">
-                Get occasional updates on our game development progress, behind-the-scenes design notes, and early announcements straight to your inbox.
-            </p>
+            <div class="eyebrow">Dispatches & Devlogs</div>
+            <h1>Kindling</h1>
 
-            <form class="subscribe-form" onsubmit="event.preventDefault(); alert('Thanks for subscribing to Kindling!');">
-                <input type="email" class="subscribe-input" placeholder="Enter your email" required>
-                <button type="submit" class="btn-subscribe">Subscribe</button>
-            </form>
+            <div class="article-feed">
+                <!-- Announcement Article -->
+                article-card">
+                    <div class="article-meta">Announcement &bull; 2026</div>
+                    <h2>Announcing Battle It Out: Our New Arena Strategy Game</h2>
+                    <p>
+                        Today, we are thrilled to pull back the curtain on our upcoming flagship project: <strong>Battle It Out</strong>. Drawing inspiration from classic tactical lane battlers like Clash Royale, Battle It Out focuses on fast-paced tactical engagement, progressive level design, and deep character strategies. We are building something intense, balanced, and deliberately crafted from the ground up. More info is coming soon—stay tuned as we share deep dives into our mechanics and early design iterations.
+                    </p>
+                    <a href="games.html" class="read-more">View Game Profile &rarr;</a>
+                </div>
+            </div>
         </main>
 
         <footer>
@@ -224,8 +228,9 @@
             });
     </script>
 
+    <!-- WebGL Background Engine -->
     <script>
-        const canvas = document.getElementById('webgl-canvas');
+        const canvas = document.getElementById('webgl-bg');
         const gl = canvas.getContext('webgl');
         if (gl) {
             const vsSource = `attribute vec4 a_position; void main() { gl_Position = a_position; }`;
