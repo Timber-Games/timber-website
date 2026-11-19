@@ -5,128 +5,328 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timber Games | Made with Intention</title>
     
+    <!-- Favicons inside assets folder -->
     <link rel="icon" type="image/png" href="assets/favicon light.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="assets/favicon dark.png" media="(prefers-color-scheme: dark)">
 
+    <!-- Editorial Serif & Clean Sans Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     <style>
+        /* Anthropic-inspired Light Mode (Warm Parchment / Alabaster) */
         :root {
-            --bg-color: #ffffff;
-            --text-color: #000000;
-            --subtext-color: #555555;
+            --bg-color: #FAF9F5;
+            --surface-color: #F0EEE6;
+            --text-color: #141413;
+            --subtext-color: #5E5D59;
+            --border-color: rgba(20, 20, 19, 0.12);
+            --accent-color: #D97757;
+            --btn-bg: #141413;
+            --btn-text: #FAF9F5;
             --favicon-filter: invert(1) brightness(0);
         }
 
+        /* Anthropic-inspired Dark Mode (Warm Deep Charcoal) */
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-color: #000000;
-                --text-color: #ffffff;
-                --subtext-color: #aaaaaa;
+                --bg-color: #141413;
+                --surface-color: #1F1E1C;
+                --text-color: #FAF9F5;
+                --subtext-color: #9C9A92;
+                --border-color: rgba(250, 249, 245, 0.12);
+                --accent-color: #D97757;
+                --btn-bg: #FAF9F5;
+                --btn-text: #141413;
                 --favicon-filter: none;
             }
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body, html {
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
             background-color: var(--bg-color);
             color: var(--text-color);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
             transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
         }
 
+        /* Subtle Organic WebGL Background */
         #webgl-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 1;
+            z-index: 0;
             pointer-events: none;
         }
 
-        .container {
+        /* Main Layout Wrapper */
+        .page-wrapper {
             position: relative;
-            z-index: 2;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 32px;
             display: flex;
             flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Header / Navbar Area */
+        header {
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            height: 100vh;
-            gap: 15px;
-            text-align: center;
+            padding: 28px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-color);
         }
 
         .favicon-logo {
-            width: 80px;
+            width: 28px;
             height: auto;
             filter: var(--favicon-filter);
             transition: filter 0.3s ease;
         }
 
+        .brand-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        /* Override fixed positioning from navbar.html so it sits cleanly in the header */
+        #navbar-placeholder .site-nav {
+            position: static !important;
+            padding: 0 !important;
+            width: auto !important;
+            justify-content: flex-end !important;
+        }
+
+        #navbar-placeholder .site-nav a {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            text-transform: none;
+        }
+
+        /* Editorial Hero Section */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 0;
+        }
+
+        .eyebrow {
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--subtext-color);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+        }
+
         h1 {
-            font-size: 1.2rem;
-            letter-spacing: 2px;
-            margin: 0;
-            text-transform: uppercase;
+            font-family: 'Newsreader', Georgia, serif;
+            font-weight: 400;
+            font-size: clamp(2.8rem, 6vw, 4.75rem);
+            line-height: 1.08;
+            letter-spacing: -0.025em;
+            margin: 0 0 28px 0;
+            max-width: 16ch;
         }
 
-        p {
+        .lead {
+            font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+            line-height: 1.6;
+            color: var(--subtext-color);
+            max-width: 52ch;
+            margin: 0 0 40px 0;
+            font-weight: 400;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            text-decoration: none;
+            padding: 14px 26px;
+            border-radius: 8px;
             font-size: 0.9rem;
+            font-weight: 500;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        /* Anthropic-style Editorial Cards / Pillars */
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            padding: 48px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .pillar-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .pillar-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--subtext-color);
+            margin-bottom: 12px;
+        }
+
+        .pillar-title {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 1.45rem;
+            font-weight: 400;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .pillar-desc {
+            font-size: 0.92rem;
+            line-height: 1.55;
             color: var(--subtext-color);
             margin: 0;
-            letter-spacing: 1px;
-            text-transform: uppercase;
         }
 
-        .estd {
-            font-size: 0.75rem;
-            letter-spacing: 1.5px;
-            margin-top: 5px;
-        }
-
-        /* Footer Styles */
+        /* Clean Bottom Footer */
         footer {
-            position: fixed;
-            bottom: 20px;
-            width: 100%;
-            text-align: center;
-            z-index: 2;
-            font-size: 0.7rem;
-            letter-spacing: 1px;
+            padding: 28px 0;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.8rem;
             color: var(--subtext-color);
-            text-transform: uppercase;
         }
 
         footer a {
-            color: inherit;
-            text-decoration: underline;
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1px;
+            transition: border-color 0.2s ease;
+        }
+
+        footer a:hover {
+            border-color: var(--text-color);
         }
     </style>
 </head>
 <body>
 
-    <!-- Navbar Container -->
-    <div id="navbar-placeholder"></div>
-
-    <!-- WebGL Background Canvas -->
+    <!-- Subtle Organic WebGL Canvas -->
     <canvas id="webgl-canvas"></canvas>
 
-    <div class="container">
-        <img src="assets/favicon dark.png" alt="Timber Games Icon" class="favicon-logo">
-        <h1>Timber Games</h1>
-        <p>Made with Intention</p>
-        <div class="estd">Estd<br>2026</div>
+    <div class="page-wrapper">
+        <!-- Header with Brand Mark & Dynamic Navbar -->
+        <header>
+            <a href="index.html" class="brand-mark">
+                <img src="assets/favicon dark.png" alt="Timber Games Icon" class="favicon-logo">
+                <span class="brand-name">Timber Games</span>
+            </a>
+            <div id="navbar-placeholder"></div>
+        </header>
+
+        <!-- Main Editorial Hero -->
+        <main>
+            <div class="eyebrow">Independent Studio &bull; Estd 2026</div>
+            <h1>Games made with intention.</h1>
+            <p class="lead">
+                Timber Games is an independent studio focused on thoughtful mechanics, quiet craft, and enduring worlds built for curious players.
+            </p>
+            <div class="cta-group">
+                <a href="games.html" class="btn-primary">
+                    Explore Our Games
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+        </main>
+
+        <!-- Editorial Grid Section -->
+        <section class="pillars" aria-label="Studio Principles">
+            <div class="pillar-card">
+                <div class="pillar-label">01 / Philosophy</div>
+                <h2 class="pillar-title">Deliberate Design</h2>
+                <p class="pillar-desc">Every system, interaction, and frame is built with clarity and purpose—never filler.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-label">02 / Craft</div>
+                <h2 class="pillar-title">Tactile Worlds</h2>
+                <p class="pillar-desc">Atmospheric environments and responsive mechanics that reward patience and discovery.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-label">03 / Studio</div>
+                <h2 class="pillar-title">Established 2026</h2>
+                <p class="pillar-desc">An independent practice dedicated to long-term creative integrity.</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div>Timber Games &copy; 2026</div>
+            <div>Website by <a href="https://crawfordgreendesign.surge.sh" target="_blank" rel="noopener">Crawford and Green Web Design</a></div>
+        </footer>
     </div>
 
-    <!-- Footer -->
-    <footer>
-        Timber Games &bull; Website by <a href="https://crawfordgreendesign.surge.sh" target="_blank">Crawford and Green Web Design</a>
-    </footer>
-
-    <!-- Script to load navbar automatically on any page -->
+    <!-- Load navbar.html automatically -->
     <script>
         fetch('navbar.html')
             .then(response => response.text())
@@ -135,97 +335,104 @@
             });
     </script>
 
-    <!-- WebGL Background Script -->
+    <!-- Warm, Subtle WebGL Atmospheric Shader -->
     <script>
         const canvas = document.getElementById('webgl-canvas');
         const gl = canvas.getContext('webgl');
 
-        const vsSource = `
-            attribute vec4 a_position;
-            void main() { gl_Position = a_position; }
-        `;
+        if (gl) {
+            const vsSource = `
+                attribute vec4 a_position;
+                void main() { gl_Position = a_position; }
+            `;
 
-        const fsSource = `
-            precision mediump float;
-            uniform vec2 u_resolution;
-            uniform float u_time;
-            uniform vec2 u_mouse;
-            uniform float u_isDark;
+            const fsSource = `
+                precision mediump float;
+                uniform vec2 u_resolution;
+                uniform float u_time;
+                uniform vec2 u_mouse;
+                uniform float u_isDark;
 
-            void main() {
-                vec2 st = gl_FragCoord.xy / u_resolution.xy;
-                vec2 mouse = u_mouse / u_resolution.xy;
-                
-                float wave = sin(st.x * 10.0 + u_time * 1.5) * cos(st.y * 10.0 + u_time * 1.2);
-                float dist = distance(st, mouse);
-                float ripple = smoothstep(0.4, 0.0, dist) * 0.2;
+                void main() {
+                    vec2 st = gl_FragCoord.xy / u_resolution.xy;
+                    vec2 mouse = u_mouse / u_resolution.xy;
+                    
+                    // Slow, warm organic drift
+                    float flow = sin(st.x * 3.0 + u_time * 0.35) * cos(st.y * 3.0 - u_time * 0.25);
+                    float dist = distance(st, mouse);
+                    float warmth = smoothstep(0.55, 0.0, dist) * 0.06;
 
-                vec3 lightColor = vec3(0.96, 0.96, 0.98);
-                vec3 darkColor = vec3(0.03, 0.03, 0.05);
-                vec3 base = mix(lightColor, darkColor, u_isDark);
+                    // Anthropic warm alabaster (#FAF9F5) vs warm charcoal (#141413)
+                    vec3 lightBase = vec3(0.980, 0.976, 0.961);
+                    vec3 darkBase  = vec3(0.078, 0.078, 0.075);
+                    vec3 base = mix(lightBase, darkBase, u_isDark);
 
-                vec3 accent1 = vec3(0.1, 0.5, 0.8);
-                vec3 accent2 = vec3(0.8, 0.2, 0.4);
+                    // Subtle terracotta / warm sand tint
+                    vec3 terracotta = vec3(0.851, 0.467, 0.341);
+                    vec3 sand = vec3(0.82, 0.78, 0.70);
 
-                vec3 color = base + (accent1 * wave * 0.03) - (accent2 * ripple);
-                gl_FragColor = vec4(color, 1.0);
+                    vec3 color = base + (sand * flow * 0.018) + (terracotta * warmth);
+                    gl_FragColor = vec4(color, 1.0);
+                }
+            `;
+
+            function createShader(gl, type, source) {
+                const shader = gl.createShader(type);
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                return shader;
             }
-        `;
 
-        function createShader(gl, type, source) {
-            const shader = gl.createShader(type);
-            gl.shaderSource(shader, source);
-            gl.compileShader(shader);
-            return shader;
-        }
+            const program = gl.createProgram();
+            gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
+            gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+            gl.linkProgram(program);
+            gl.useProgram(program);
 
-        const program = gl.createProgram();
-        gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
-        gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
-        gl.linkProgram(program);
-        gl.useProgram(program);
+            const positionBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
 
-        const positionBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+            const positionLocation = gl.getAttribLocation(program, "a_position");
+            gl.enableVertexAttribArray(positionLocation);
+            gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
-        const positionLocation = gl.getAttribLocation(program, "a_position");
-        gl.enableVertexAttribArray(positionLocation);
-        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+            const resLoc = gl.getUniformLocation(program, "u_resolution");
+            const timeLoc = gl.getUniformLocation(program, "u_time");
+            const mouseLoc = gl.getUniformLocation(program, "u_mouse");
+            const darkLoc = gl.getUniformLocation(program, "u_isDark");
 
-        const resLoc = gl.getUniformLocation(program, "u_resolution");
-        const timeLoc = gl.getUniformLocation(program, "u_time");
-        const mouseLoc = gl.getUniformLocation(program, "u_mouse");
-        const darkLoc = gl.getUniformLocation(program, "u_isDark");
+            let mouseX = window.innerWidth * 0.7;
+            let mouseY = window.innerHeight * 0.6;
 
-        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-        window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = window.innerHeight - e.clientY;
-        });
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = window.innerHeight - e.clientY;
+            });
 
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            gl.viewport(0, 0, canvas.width, canvas.height);
-        }
-        window.addEventListener('resize', resize);
-        resize();
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+            window.addEventListener('resize', resize);
+            resize();
 
-        let startTime = Date.now();
-        function render() {
-            let currentTime = (Date.now() - startTime) * 0.001;
-            let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches ? 1.0 : 0.0;
+            let startTime = Date.now();
+            function render() {
+                let currentTime = (Date.now() - startTime) * 0.001;
+                let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches ? 1.0 : 0.0;
 
-            gl.uniform2f(resLoc, canvas.width, canvas.height);
-            gl.uniform1f(timeLoc, currentTime);
-            gl.uniform2f(mouseLoc, mouseX, mouseY);
-            gl.uniform1f(darkLoc, isDark);
+                gl.uniform2f(resLoc, canvas.width, canvas.height);
+                gl.uniform1f(timeLoc, currentTime);
+                gl.uniform2f(mouseLoc, mouseX, mouseY);
+                gl.uniform1f(darkLoc, isDark);
 
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+                requestAnimationFrame(render);
+            }
             requestAnimationFrame(render);
         }
-        requestAnimationFrame(render);
     </script>
 </body>
 </html>
