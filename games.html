@@ -223,29 +223,16 @@
             <h1>Our Titles</h1>
 
             <div class="games-grid">
-                <!-- Game Card 1 with WebGL Shader -->
+                <!-- Battle It Out Game Card -->
                 <div class="game-card">
                     <div class="game-visual">
                         <canvas class="webgl-box" data-mode="1"></canvas>
                     </div>
                     <div class="game-content">
                         <span class="game-status">In Development &bull; 2026</span>
-                        <h3>Project Zenith</h3>
-                        <p>An atmospheric exploration game focused on quiet discovery, environmental puzzles, and rich systemic interactions.</p>
-                        <a href="kindling.html" class="game-link">Follow Development &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- Game Card 2 with WebGL Shader -->
-                <div class="game-card">
-                    <div class="game-visual">
-                        <canvas class="webgl-box" data-mode="2"></canvas>
-                    </div>
-                    <div class="game-content">
-                        <span class="game-status">Prototype &bull; 2026</span>
-                        <h3>Chronicles of Earth</h3>
-                        <p>A tactical strategy prototype exploring resource management, long-form planning, and deliberate mechanics.</p>
-                        <a href="kindling.html" class="game-link">Read Devlog &rarr;</a>
+                        <h3>Battle It Out</h3>
+                        <p>A fast-paced arena combat game featuring unlockable levels, strategic deck/character progression, and intense tactical fights inspired by classic arena battlers.</p>
+                        <a href="kindling.html" class="game-link">Get Updates via Kindling &rarr;</a>
                     </div>
                 </div>
             </div>
@@ -310,23 +297,12 @@
                     color += terracotta * warmth + vec3(0.8, 0.75, 0.68) * flow * 0.015;
                 } 
                 else if (u_mode == 1) {
-                    // Zenith: Sun & Horizon Elevation Contours
-                    float d = length(p - vec2(0.0, -0.05));
-                    float sun = smoothstep(0.18, 0.175, d);
-                    float waves = sin(p.y * 35.0 - u_time * 1.2 + sin(p.x * 6.0) * 1.5);
-                    float horizon = step(p.y, -0.05);
-                    color = mix(color, terracotta, sun * 0.85);
-                    color = mix(color, mix(bg, ink, 0.18 * step(0.2, waves)), horizon);
-                } 
-                else if (u_mode == 2) {
-                    // Chronicles: Isometric Hex / Compass Geometry
-                    float a = atan(p.y, p.x) + u_time * 0.2;
-                    float r = length(p);
-                    float poly = cos(floor(0.5 + a / 1.047) * 1.047 - a) * r;
-                    float hex1 = smoothstep(0.012, 0.0, abs(poly - 0.24));
-                    float hex2 = smoothstep(0.012, 0.0, abs(poly - 0.14));
-                    color = mix(color, ink, hex1 * 0.4);
-                    color = mix(color, sage, hex2 * 0.85);
+                    // Battle It Out: Dynamic Arena Pulse & Combat Grid
+                    vec2 grid = abs(fract(p * 8.0 + vec2(u_time * 0.2, u_time * 0.15)) - 0.5);
+                    float line = smoothstep(0.08, 0.0, min(grid.x, grid.y));
+                    float core = smoothstep(0.4, 0.0, length(p));
+                    color = mix(color, ink, line * 0.2);
+                    color = mix(color, terracotta, core * 0.35 + sin(u_time * 2.0) * 0.05);
                 }
 
                 gl_FragColor = vec4(color, 1.0);
