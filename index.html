@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timber Games | Made with Intention</title>
     
-    <!-- Favicon that switches automatically based on browser color scheme -->
+    <!-- Favicons -->
     <link rel="icon" type="image/png" href="favicon light.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="favicon dark.png" media="(prefers-color-scheme: dark)">
 
     <style>
-        /* CSS Variables for Light Mode (Default) */
         :root {
             --bg-color: #ffffff;
             --text-color: #000000;
@@ -19,7 +18,6 @@
             --dark-logo: none;
         }
 
-        /* CSS Variables for Dark Mode */
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-color: #000000;
@@ -30,7 +28,6 @@
             }
         }
 
-        /* Basic Reset & Styling */
         body {
             margin: 0;
             padding: 0;
@@ -52,7 +49,6 @@
             gap: 15px;
         }
 
-        /* Logo Switching */
         .logo {
             width: 200px;
             height: auto;
@@ -66,7 +62,6 @@
             display: var(--dark-logo);
         }
 
-        /* Text Styles */
         h1 {
             font-size: 1.2rem;
             letter-spacing: 2px;
