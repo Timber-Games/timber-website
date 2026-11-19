@@ -1,31 +1,115 @@
-<nav class="site-nav">
-    <a href="games.html">Games</a>
+<nav class="site-header" id="siteHeader">
+    <div class="nav-left">
+        <a href="games.html">Games</a>
+    </div>
+
+    <!-- Centered Brand: Morphing Wordmark to Favicon on scroll -->
+    <div class="nav-center">
+        <a href="index.html" class="brand-link" id="brandLink" aria-label="Timber Games Home">
+            <span class="brand-wordmark" id="brandWordmark">TIMBER GAMES</span>
+            <img src="assets/favicon dark.png" alt="Timber Games Icon" class="brand-favicon" id="brandFavicon">
+        </a>
+    </div>
+
+    <div class="nav-right">
+        <!-- Add right-side navigation links here if needed -->
+    </div>
 </nav>
 
 <style>
-    .site-nav {
-        display: flex;
-        gap: 25px;
-        justify-content: center;
-        padding: 20px;
+    .site-header {
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
-        z-index: 10;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 24px 40px;
+        z-index: 100;
         box-sizing: border-box;
+        background: transparent;
+        transition: background-color 0.3s ease, padding 0.3s ease, border-color 0.3s ease;
     }
-    .site-nav a {
-        color: inherit;
+
+    /* Scrolled state for header background blur */
+    .site-header.scrolled {
+        background-color: var(--bg-blur);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 16px 40px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-left, .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .nav-right {
+        justify-content: flex-end;
+    }
+
+    .nav-left a, .nav-right a {
+        color: var(--text-color);
         text-decoration: none;
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: 0.8rem;
-        letter-spacing: 1.5px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
         opacity: 0.8;
         transition: opacity 0.2s ease;
     }
-    .site-nav a:hover {
+
+    .nav-left a:hover, .nav-right a:hover {
         opacity: 1;
+    }
+
+    .nav-center {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .brand-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: var(--text-color);
+        position: relative;
+        height: 24px;
+    }
+
+    .brand-wordmark {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .brand-favicon {
+        position: absolute;
+        width: 24px;
+        height: auto;
+        filter: var(--favicon-filter);
+        opacity: 0;
+        transform: scale(0.5);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Morph active classes triggered by scroll */
+    .site-header.scrolled .brand-wordmark {
+        opacity: 0;
+        transform: scale(0.8);
+        pointer-events: none;
+    }
+
+    .site-header.scrolled .brand-favicon {
+        opacity: 1;
+        transform: scale(1);
     }
 </style>
