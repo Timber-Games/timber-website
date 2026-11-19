@@ -5,19 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timber Games | Made with Intention</title>
     
-    <!-- Favicons inside assets folder -->
     <link rel="icon" type="image/png" href="assets/favicon light.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="assets/favicon dark.png" media="(prefers-color-scheme: dark)">
 
-    <!-- Editorial Serif & Clean Sans Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* Anthropic-inspired Light Mode (Warm Parchment / Alabaster) */
         :root {
             --bg-color: #FAF9F5;
+            --bg-blur: rgba(250, 249, 245, 0.85);
             --surface-color: #F0EEE6;
             --text-color: #141413;
             --subtext-color: #5E5D59;
@@ -28,10 +26,10 @@
             --favicon-filter: invert(1) brightness(0);
         }
 
-        /* Anthropic-inspired Dark Mode (Warm Deep Charcoal) */
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-color: #141413;
+                --bg-blur: rgba(20, 20, 19, 0.85);
                 --surface-color: #1F1E1C;
                 --text-color: #FAF9F5;
                 --subtext-color: #9C9A92;
@@ -60,7 +58,6 @@
             overflow-x: hidden;
         }
 
-        /* Subtle Organic WebGL Background */
         #webgl-canvas {
             position: fixed;
             top: 0;
@@ -71,271 +68,303 @@
             pointer-events: none;
         }
 
-        /* Main Layout Wrapper */
         .page-wrapper {
             position: relative;
             z-index: 1;
-            max-width: 1120px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 0 32px;
+            padding: 0 40px;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
         }
 
-        /* Top Header / Navbar Area */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 28px 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .brand-mark {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: var(--text-color);
-        }
-
-        .favicon-logo {
-            width: 28px;
-            height: auto;
-            filter: var(--favicon-filter);
-            transition: filter 0.3s ease;
-        }
-
-        .brand-name {
-            font-weight: 600;
-            font-size: 0.95rem;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-        }
-
-        /* Override fixed positioning from navbar.html so it sits cleanly in the header */
-        #navbar-placeholder .site-nav {
-            position: static !important;
-            padding: 0 !important;
-            width: auto !important;
-            justify-content: flex-end !important;
-        }
-
-        #navbar-placeholder .site-nav a {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 500;
-            letter-spacing: 0.02em;
-            text-transform: none;
-        }
-
-        /* Editorial Hero Section */
+        /* Hero Section */
         main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 80px 0;
-        }
-
-        .eyebrow {
-            font-size: 0.8rem;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--subtext-color);
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .eyebrow::before {
-            content: "";
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: var(--accent-color);
+            padding: 160px 0 80px 0;
         }
 
         h1 {
             font-family: 'Newsreader', Georgia, serif;
             font-weight: 400;
-            font-size: clamp(2.8rem, 6vw, 4.75rem);
-            line-height: 1.08;
-            letter-spacing: -0.025em;
-            margin: 0 0 28px 0;
-            max-width: 16ch;
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin: 0 0 32px 0;
+            max-width: 24ch;
         }
 
-        .lead {
-            font-size: clamp(1.05rem, 1.8vw, 1.25rem);
-            line-height: 1.6;
-            color: var(--subtext-color);
-            max-width: 52ch;
-            margin: 0 0 40px 0;
-            font-weight: 400;
-        }
-
-        .cta-group {
-            display: flex;
-            gap: 16px;
-            align-items: center;
-        }
-
-        .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
-            text-decoration: none;
-            padding: 14px 26px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        .btn-primary:hover {
-            opacity: 0.88;
-            transform: translateY(-1px);
-        }
-
-        /* Anthropic-style Editorial Cards / Pillars */
-        .pillars {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 24px;
-            padding: 48px 0;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .pillar-card {
+        /* Media / Video Showcase Box */
+        .hero-media-container {
+            width: 100%;
+            height: 500px;
             background-color: var(--surface-color);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 28px;
-            transition: background-color 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 80px;
         }
 
-        .pillar-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--subtext-color);
-            margin-bottom: 12px;
+        .play-button {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
         }
 
-        .pillar-title {
+        .play-button:hover {
+            transform: scale(1.05);
+        }
+
+        .play-button::after {
+            content: "";
+            display: block;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 8px 0 8px 14px;
+            border-color: transparent transparent transparent var(--text-color);
+            margin-left: 3px;
+        }
+
+        /* Feature Cards Grid (Anthropic Style) */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            padding-bottom: 100px;
+        }
+
+        .feature-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-card-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, rgba(217,119,87,0.15), rgba(0,0,0,0.05));
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .feature-card-content {
+            padding: 24px;
+        }
+
+        .feature-card h3 {
             font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.45rem;
+            font-size: 1.35rem;
             font-weight: 400;
-            margin: 0 0 10px 0;
-            letter-spacing: -0.01em;
+            margin: 0 0 12px 0;
         }
 
-        .pillar-desc {
-            font-size: 0.92rem;
-            line-height: 1.55;
+        .feature-card p {
+            font-size: 0.88rem;
+            line-height: 1.6;
             color: var(--subtext-color);
             margin: 0;
         }
 
-        /* Clean Bottom Footer */
+        /* Comprehensive Footer */
         footer {
-            padding: 28px 0;
             border-top: 1px solid var(--border-color);
+            padding: 60px 0 40px 0;
+            margin-top: auto;
+        }
+
+        .footer-columns {
+            display: grid;
+            grid-template-columns: 2fr repeat(4, 1fr);
+            gap: 40px;
+            padding-bottom: 60px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .footer-col h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 0 0 20px 0;
+            color: var(--text-color);
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-col ul a {
+            color: var(--subtext-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s ease;
+        }
+
+        .footer-col ul a:hover {
+            color: var(--text-color);
+        }
+
+        .footer-bottom {
+            display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            padding-top: 30px;
             font-size: 0.8rem;
             color: var(--subtext-color);
         }
 
-        footer a {
+        .footer-bottom a {
             color: var(--text-color);
             text-decoration: none;
             border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1px;
-            transition: border-color 0.2s ease;
         }
 
-        footer a:hover {
-            border-color: var(--text-color);
+        .social-icons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .social-icons a {
+            border: none;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .social-icons a:hover {
+            opacity: 1;
         }
     </style>
 </head>
 <body>
 
-    <!-- Subtle Organic WebGL Canvas -->
+    <!-- WebGL Background Canvas -->
     <canvas id="webgl-canvas"></canvas>
 
-    <div class="page-wrapper">
-        <!-- Header with Brand Mark & Dynamic Navbar -->
-        <header>
-            <a href="index.html" class="brand-mark">
-                <img src="assets/favicon dark.png" alt="Timber Games Icon" class="favicon-logo">
-                <span class="brand-name">Timber Games</span>
-            </a>
-            <div id="navbar-placeholder"></div>
-        </header>
+    <!-- Navbar Container (Loaded Dynamically) -->
+    <div id="navbar-placeholder"></div>
 
-        <!-- Main Editorial Hero -->
+    <div class="page-wrapper">
+        <!-- Hero Section -->
         <main>
-            <div class="eyebrow">Independent Studio &bull; Estd 2026</div>
-            <h1>Games made with intention.</h1>
-            <p class="lead">
-                Timber Games is an independent studio focused on thoughtful mechanics, quiet craft, and enduring worlds built for curious players.
-            </p>
-            <div class="cta-group">
-                <a href="games.html" class="btn-primary">
-                    Explore Our Games
-                    <span aria-hidden="true">&rarr;</span>
-                </a>
-            </div>
+            <h1>Games and digital experiences built with intent. Crafting mechanics that put focus and immersion first.</h1>
         </main>
 
-        <!-- Editorial Grid Section -->
-        <section class="pillars" aria-label="Studio Principles">
-            <div class="pillar-card">
-                <div class="pillar-label">01 / Philosophy</div>
-                <h2 class="pillar-title">Deliberate Design</h2>
-                <p class="pillar-desc">Every system, interaction, and frame is built with clarity and purpose—never filler.</p>
+        <!-- Feature Media Showcase -->
+        <div class="hero-media-container">
+            <div class="play-button" aria-label="Play video preview"></div>
+        </div>
+
+        <!-- Editorial Feature Grid -->
+        <section class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-card-image"></div>
+                <div class="feature-card-content">
+                    <h3>Deliberate Mechanics</h3>
+                    <p>Every system is designed from scratch to ensure clarity, responsiveness, and depth.</p>
+                </div>
             </div>
-            <div class="pillar-card">
-                <div class="pillar-label">02 / Craft</div>
-                <h2 class="pillar-title">Tactile Worlds</h2>
-                <p class="pillar-desc">Atmospheric environments and responsive mechanics that reward patience and discovery.</p>
+            <div class="feature-card">
+                <div class="feature-card-image"></div>
+                <div class="feature-card-content">
+                    <h3>Atmospheric Craft</h3>
+                    <p>Immersive audio-visual soundscapes tailored to anchor players in rich, intentional environments.</p>
+                </div>
             </div>
-            <div class="pillar-card">
-                <div class="pillar-label">03 / Studio</div>
-                <h2 class="pillar-title">Established 2026</h2>
-                <p class="pillar-desc">An independent practice dedicated to long-term creative integrity.</p>
+            <div class="feature-card">
+                <div class="feature-card-image"></div>
+                <div class="feature-card-content">
+                    <h3>Independent Studio</h3>
+                    <p>Founded in 2026 with a dedication to long-term creative freedom and uncompromising quality.</p>
+                </div>
             </div>
         </section>
 
-        <!-- Footer -->
+        <!-- Detailed Footer -->
         <footer>
-            <div>Timber Games &copy; 2026</div>
-            <div>Website by <a href="https://crawfordgreendesign.surge.sh" target="_blank" rel="noopener">Crawford and Green Web Design</a></div>
+            <div class="footer-columns">
+                <div class="footer-col">
+                    <h4 style="font-family: 'Newsreader', Georgia, serif; font-size: 1.1rem; text-transform: none; letter-spacing: normal;">Timber Games</h4>
+                    <p style="color: var(--subtext-color); font-size: 0.85rem; max-width: 240px; line-height: 1.5; margin: 0;">Independent game development studio focused on quiet craft and enduring digital worlds.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Studio</h4>
+                    <ul>
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Games</h4>
+                    <ul>
+                        <li><a href="games.html">All Titles</a></li>
+                        <li><a href="#">Prototypes</a></li>
+                        <li><a href="#">Soundtracks</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Connect</h4>
+                    <ul>
+                        <li><a href="#">Discord</a></li>
+                        <li><a href="#">X / Twitter</a></li>
+                        <li><a href="#">Bluesky</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy</a></li>
+                        <li><a href="#">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div>&copy; 2026 Timber Games. All rights reserved.</div>
+                <div>Website by <a href="https://crawfordgreendesign.surge.sh" target="_blank" rel="noopener">Crawford and Green Web Design</a></div>
+            </div>
         </footer>
     </div>
 
-    <!-- Load navbar.html automatically -->
+    <!-- Script to load navbar and handle scroll effects -->
     <script>
         fetch('navbar.html')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('navbar-placeholder').innerHTML = data;
+
+                // Scroll listener for header transformation
+                const header = document.getElementById('siteHeader');
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 30) {
+                        header.classList.add('scrolled');
+                    } else {
+                        header.classList.remove('scrolled');
+                    }
+                });
             });
     </script>
 
-    <!-- Warm, Subtle WebGL Atmospheric Shader -->
+    <!-- WebGL Background Script -->
     <script>
         const canvas = document.getElementById('webgl-canvas');
         const gl = canvas.getContext('webgl');
@@ -357,21 +386,18 @@
                     vec2 st = gl_FragCoord.xy / u_resolution.xy;
                     vec2 mouse = u_mouse / u_resolution.xy;
                     
-                    // Slow, warm organic drift
                     float flow = sin(st.x * 3.0 + u_time * 0.35) * cos(st.y * 3.0 - u_time * 0.25);
                     float dist = distance(st, mouse);
-                    float warmth = smoothstep(0.55, 0.0, dist) * 0.06;
+                    float warmth = smoothstep(0.55, 0.0, dist) * 0.05;
 
-                    // Anthropic warm alabaster (#FAF9F5) vs warm charcoal (#141413)
                     vec3 lightBase = vec3(0.980, 0.976, 0.961);
                     vec3 darkBase  = vec3(0.078, 0.078, 0.075);
                     vec3 base = mix(lightBase, darkBase, u_isDark);
 
-                    // Subtle terracotta / warm sand tint
                     vec3 terracotta = vec3(0.851, 0.467, 0.341);
                     vec3 sand = vec3(0.82, 0.78, 0.70);
 
-                    vec3 color = base + (sand * flow * 0.018) + (terracotta * warmth);
+                    vec3 color = base + (sand * flow * 0.015) + (terracotta * warmth);
                     gl_FragColor = vec4(color, 1.0);
                 }
             `;
