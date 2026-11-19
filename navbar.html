@@ -3,11 +3,11 @@
         <a href="games.html">Games</a>
     </div>
 
-    <!-- Centered Brand: Morphing Wordmark to Favicon on scroll -->
+    <!-- Centered Brand: Wordmark morphs into T\ favicon on scroll -->
     <div class="nav-center">
         <a href="index.html" class="brand-link" id="brandLink" aria-label="Timber Games Home">
-            <span class="brand-wordmark" id="brandWordmark">TIMBER GAMES</span>
-            <img src="assets/favicon dark.png" alt="Timber Games Icon" class="brand-favicon" id="brandFavicon">
+            <span class="brand-wordmark" id="brandWordmark">TIMBER\GAMES</span>
+            <span class="brand-favicon-text" id="brandFaviconText">T\</span>
         </a>
     </div>
 
@@ -90,11 +90,12 @@
         transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .brand-favicon {
+    .brand-favicon-text {
         position: absolute;
-        width: 24px;
-        height: auto;
-        filter: var(--favicon-filter);
+        font-family: 'Newsreader', Georgia, serif;
+        font-weight: 600;
+        font-size: 1.25rem;
+        letter-spacing: -0.05em;
         opacity: 0;
         transform: scale(0.5);
         transition: opacity 0.25s ease, transform 0.25s ease;
@@ -106,7 +107,7 @@
         pointer-events: none;
     }
 
-    .site-header.scrolled .brand-favicon {
+    .site-header.scrolled .brand-favicon-text {
         opacity: 1;
         transform: scale(1);
     }
