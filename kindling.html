@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timber Games Kindling | Articles & Announcements</title>
     
-    <link rel="icon" type="image/png" href="assets/favicon light.png" media="(prefers-color-scheme: light)">
-    <link rel="icon" type="image/png" href="assets/favicon dark.png" media="(prefers-color-scheme: dark)">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +20,6 @@
             --accent-color: #D97757;
             --btn-bg: #141413;
             --btn-text: #FAF9F5;
-            --favicon-filter: invert(1) brightness(0);
         }
 
         @media (prefers-color-scheme: dark) {
@@ -37,7 +33,6 @@
                 --accent-color: #D97757;
                 --btn-bg: #FAF9F5;
                 --btn-text: #141413;
-                --favicon-filter: none;
             }
         }
 
@@ -77,9 +72,7 @@
             min-height: 100vh;
         }
 
-        main {
-            padding: 160px 0 80px 0;
-        }
+        main { padding: 160px 0 80px 0; }
 
         .eyebrow {
             font-size: 0.8rem;
@@ -111,7 +104,6 @@
             margin: 0 0 60px 0;
         }
 
-        /* Article Stream */
         .article-feed {
             display: flex;
             flex-direction: column;
@@ -161,9 +153,7 @@
             gap: 6px;
         }
 
-        .read-more:hover {
-            opacity: 0.7;
-        }
+        .read-more:hover { opacity: 0.7; }
 
         footer {
             border-top: 1px solid var(--border-color);
@@ -194,8 +184,7 @@
             <h1>Kindling</h1>
 
             <div class="article-feed">
-                <!-- Announcement Article -->
-                article-card">
+                <div class="article-card">
                     <div class="article-meta">Announcement &bull; 2026</div>
                     <h2>Announcing Battle It Out: Our New Arena Strategy Game</h2>
                     <p>
@@ -207,7 +196,7 @@
         </main>
 
         <footer>
-            <div>&copy; 2026 Timber Games</div>
+            <div>&copy; 2026 TIMBER\GAMES</div>
             <div>Website by <a href="https://crawfordgreendesign.surge.sh" target="_blank" rel="noopener">Crawford and Green Web Design</a></div>
         </footer>
     </div>
@@ -228,7 +217,6 @@
             });
     </script>
 
-    <!-- WebGL Background Engine -->
     <script>
         const canvas = document.getElementById('webgl-bg');
         const gl = canvas.getContext('webgl');
