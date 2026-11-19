@@ -41,9 +41,7 @@
             }
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body, html {
             margin: 0;
@@ -79,10 +77,7 @@
             min-height: 100vh;
         }
 
-        /* Hero Section */
-        main {
-            padding: 160px 0 80px 0;
-        }
+        main { padding: 160px 0 80px 0; }
 
         h1 {
             font-family: 'Newsreader', Georgia, serif;
@@ -94,7 +89,6 @@
             max-width: 24ch;
         }
 
-        /* Media / Video Showcase Box */
         .hero-media-container {
             width: 100%;
             height: 500px;
@@ -109,7 +103,19 @@
             margin-bottom: 80px;
         }
 
+        .hero-media-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+
         .play-button {
+            position: relative;
+            z-index: 2;
             width: 64px;
             height: 64px;
             border-radius: 50%;
@@ -119,13 +125,11 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             transition: transform 0.2s ease;
         }
 
-        .play-button:hover {
-            transform: scale(1.05);
-        }
+        .play-button:hover { transform: scale(1.05); }
 
         .play-button::after {
             content: "";
@@ -138,7 +142,6 @@
             margin-left: 3px;
         }
 
-        /* Feature Cards Grid (Anthropic Style) */
         .feature-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -158,13 +161,11 @@
         .feature-card-image {
             width: 100%;
             height: 180px;
-            background: linear-gradient(135deg, rgba(217,119,87,0.15), rgba(0,0,0,0.05));
+            object-fit: cover;
             border-bottom: 1px solid var(--border-color);
         }
 
-        .feature-card-content {
-            padding: 24px;
-        }
+        .feature-card-content { padding: 24px; }
 
         .feature-card h3 {
             font-family: 'Newsreader', Georgia, serif;
@@ -180,7 +181,6 @@
             margin: 0;
         }
 
-        /* Comprehensive Footer */
         footer {
             border-top: 1px solid var(--border-color);
             padding: 60px 0 40px 0;
@@ -219,9 +219,7 @@
             transition: color 0.2s ease;
         }
 
-        .footer-col ul a:hover {
-            color: var(--text-color);
-        }
+        .footer-col ul a:hover { color: var(--text-color); }
 
         .footer-bottom {
             display: flex;
@@ -237,60 +235,42 @@
             text-decoration: none;
             border-bottom: 1px solid var(--border-color);
         }
-
-        .social-icons {
-            display: flex;
-            gap: 16px;
-        }
-
-        .social-icons a {
-            border: none;
-            color: var(--text-color);
-            opacity: 0.7;
-        }
-
-        .social-icons a:hover {
-            opacity: 1;
-        }
     </style>
 </head>
 <body>
 
-    <!-- WebGL Background Canvas -->
     <canvas id="webgl-canvas"></canvas>
-
-    <!-- Navbar Container (Loaded Dynamically) -->
     <div id="navbar-placeholder"></div>
 
     <div class="page-wrapper">
-        <!-- Hero Section -->
         <main>
             <h1>Games and digital experiences built with intent. Crafting mechanics that put focus and immersion first.</h1>
         </main>
 
-        <!-- Feature Media Showcase -->
+        <!-- Hero Placeholder Photo -->
         <div class="hero-media-container">
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1600&auto=format&fit=crop" alt="Studio Preview">
             <div class="play-button" aria-label="Play video preview"></div>
         </div>
 
-        <!-- Editorial Feature Grid -->
+        <!-- Feature Cards Grid with Placeholder Photos -->
         <section class="feature-grid">
             <div class="feature-card">
-                <div class="feature-card-image"></div>
+                <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=600&auto=format&fit=crop" alt="Mechanics" class="feature-card-image">
                 <div class="feature-card-content">
                     <h3>Deliberate Mechanics</h3>
                     <p>Every system is designed from scratch to ensure clarity, responsiveness, and depth.</p>
                 </div>
             </div>
             <div class="feature-card">
-                <div class="feature-card-image"></div>
+                <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=600&auto=format&fit=crop" alt="Craft" class="feature-card-image">
                 <div class="feature-card-content">
                     <h3>Atmospheric Craft</h3>
                     <p>Immersive audio-visual soundscapes tailored to anchor players in rich, intentional environments.</p>
                 </div>
             </div>
             <div class="feature-card">
-                <div class="feature-card-image"></div>
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop" alt="Studio" class="feature-card-image">
                 <div class="feature-card-content">
                     <h3>Independent Studio</h3>
                     <p>Founded in 2026 with a dedication to long-term creative freedom and uncompromising quality.</p>
@@ -298,7 +278,6 @@
             </div>
         </section>
 
-        <!-- Detailed Footer -->
         <footer>
             <div class="footer-columns">
                 <div class="footer-col">
@@ -310,30 +289,26 @@
                     <ul>
                         <li><a href="#">About</a></li>
                         <li><a href="#">Careers</a></li>
-                        <li><a href="#">Press</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h4>Games</h4>
                     <ul>
                         <li><a href="games.html">All Titles</a></li>
-                        <li><a href="#">Prototypes</a></li>
-                        <li><a href="#">Soundtracks</a></li>
+                        <li><a href="kindling.html">Kindling Newsletter</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h4>Connect</h4>
                     <ul>
                         <li><a href="#">Discord</a></li>
-                        <li><a href="#">X / Twitter</a></li>
-                        <li><a href="#">Bluesky</a></li>
+                        <li><a href="#">Twitter</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h4>Legal</h4>
                     <ul>
                         <li><a href="#">Privacy</a></li>
-                        <li><a href="#">Terms</a></li>
                     </ul>
                 </div>
             </div>
@@ -345,14 +320,11 @@
         </footer>
     </div>
 
-    <!-- Script to load navbar and handle scroll effects -->
     <script>
         fetch('navbar.html')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('navbar-placeholder').innerHTML = data;
-
-                // Scroll listener for header transformation
                 const header = document.getElementById('siteHeader');
                 window.addEventListener('scroll', () => {
                     if (window.scrollY > 30) {
@@ -364,96 +336,66 @@
             });
     </script>
 
-    <!-- WebGL Background Script -->
     <script>
         const canvas = document.getElementById('webgl-canvas');
         const gl = canvas.getContext('webgl');
-
         if (gl) {
-            const vsSource = `
-                attribute vec4 a_position;
-                void main() { gl_Position = a_position; }
-            `;
-
+            const vsSource = `attribute vec4 a_position; void main() { gl_Position = a_position; }`;
             const fsSource = `
                 precision mediump float;
                 uniform vec2 u_resolution;
                 uniform float u_time;
                 uniform vec2 u_mouse;
                 uniform float u_isDark;
-
                 void main() {
                     vec2 st = gl_FragCoord.xy / u_resolution.xy;
                     vec2 mouse = u_mouse / u_resolution.xy;
-                    
                     float flow = sin(st.x * 3.0 + u_time * 0.35) * cos(st.y * 3.0 - u_time * 0.25);
                     float dist = distance(st, mouse);
                     float warmth = smoothstep(0.55, 0.0, dist) * 0.05;
-
                     vec3 lightBase = vec3(0.980, 0.976, 0.961);
                     vec3 darkBase  = vec3(0.078, 0.078, 0.075);
                     vec3 base = mix(lightBase, darkBase, u_isDark);
-
                     vec3 terracotta = vec3(0.851, 0.467, 0.341);
                     vec3 sand = vec3(0.82, 0.78, 0.70);
-
                     vec3 color = base + (sand * flow * 0.015) + (terracotta * warmth);
                     gl_FragColor = vec4(color, 1.0);
                 }
             `;
-
             function createShader(gl, type, source) {
                 const shader = gl.createShader(type);
                 gl.shaderSource(shader, source);
                 gl.compileShader(shader);
                 return shader;
             }
-
             const program = gl.createProgram();
             gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
             gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
             gl.linkProgram(program);
             gl.useProgram(program);
-
             const positionBuffer = gl.createBuffer();
             gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
             gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-
             const positionLocation = gl.getAttribLocation(program, "a_position");
             gl.enableVertexAttribArray(positionLocation);
             gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-
             const resLoc = gl.getUniformLocation(program, "u_resolution");
             const timeLoc = gl.getUniformLocation(program, "u_time");
             const mouseLoc = gl.getUniformLocation(program, "u_mouse");
             const darkLoc = gl.getUniformLocation(program, "u_isDark");
-
-            let mouseX = window.innerWidth * 0.7;
-            let mouseY = window.innerHeight * 0.6;
-
-            window.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX;
-                mouseY = window.innerHeight - e.clientY;
-            });
-
-            function resize() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                gl.viewport(0, 0, canvas.width, canvas.height);
-            }
+            let mouseX = window.innerWidth * 0.7, mouseY = window.innerHeight * 0.6;
+            window.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = window.innerHeight - e.clientY; });
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; gl.viewport(0, 0, canvas.width, canvas.height); }
             window.addEventListener('resize', resize);
             resize();
-
             let startTime = Date.now();
             function render() {
                 let currentTime = (Date.now() - startTime) * 0.001;
                 let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches ? 1.0 : 0.0;
-
                 gl.uniform2f(resLoc, canvas.width, canvas.height);
                 gl.uniform1f(timeLoc, currentTime);
                 gl.uniform2f(mouseLoc, mouseX, mouseY);
                 gl.uniform1f(darkLoc, isDark);
-
                 gl.drawArrays(gl.TRIANGLES, 0, 6);
                 requestAnimationFrame(render);
             }
