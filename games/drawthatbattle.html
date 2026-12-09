@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Draw that Battle! — Timber Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #FFFFFF;
+      --ink: #1A1A1A;
+      --border-soft: #E2E4E9;
+      --team-blue: #3B82F6;
+      --team-red: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-sketch {
+      font-family: 'Patrick Hand', cursive;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Hand-drawn outlined title like Neal.fun Battle Draw */
+    .battle-draw-logo {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #FFFFFF;
+      -webkit-text-stroke: 2.2px #1A1A1A;
+      text-shadow: 0 2px 0 #1A1A1A;
+    }
+
+    /* Top-right circular tool buttons matching screenshot */
+    .circle-tool-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 1.5px solid #D1D5DB;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .circle-tool-btn:hover {
+      border-color: #1A1A1A;
+      transform: translateY(-1px);
+    }
+
+    .circle-tool-btn.active {
+      background: #F3F4F6;
+      border: 2px solid #1A1A1A;
+    }
+
+    /* Neal.fun-style Bottom Category Tabs */
+    .neal-tab {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 10px 10px 0 0;
+      color: #6B7280;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-bottom: none;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .neal-tab:hover {
+      color: #111827;
+    }
+
+    .neal-tab.active {
+      background: #FFFFFF;
+      color: #111827;
+      border-color: #E5E7EB;
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.02);
+    }
+
+    /* Bottom Dock Pill Tray */
+    .neal-dock-tray {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+    }
+
+    .unit-slot {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .unit-slot:hover {
+      background: #F9FAFB;
+      transform: translateY(-2px);
+    }
+
+    .unit-slot.selected {
+      background: #F3F4F6;
+      border-color: #1A1A1A;
+    }
+
+    /* Team Battle Toggle Switch (Bottom Right like screenshot) */
+    .toggle-pill {
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      position: relative;
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-pill.on {
+      background: #3B82F6;
+    }
+
+    .toggle-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-pill.on .toggle-knob {
+      transform: translateX(14px);
+    }
+
+    /* Sketch Modal Cards for Shop & Lab */
+    .sketch-modal {
+      background: #FFFFFF;
+      border: 2.5px solid #1A1A1A;
+      border-radius: 18px;
+      box-shadow: 6px 6px 0px #1A1A1A;
+    }
+
+    .ink-btn {
+      background: #FFFFFF;
+      border: 2px solid #1A1A1A;
+      border-radius: 10px;
+      box-shadow: 2px 2px 0px #1A1A1A;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .ink-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px #1A1A1A;
+    }
+
+    .ink-btn:active:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #1A1A1A;
+    }
+
+    .ink-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= FULL-SCREEN SANDBOX CANVAS ================= -->
+  <canvas id="battleCanvas"></canvas>
+
+  <!-- ================= TOP-LEFT: BRANDING + COINS + SHOP/LAB ================= -->
+  <div class="fixed top-3 left-4 z-20 flex flex-col gap-1.5 pointer-events-auto">
+    <div class="flex items-center gap-2.5">
+      <span class="font-sketch text-2xl sm:text-[26px] font-bold tracking-tight text-[#1A1A1A] leading-none">
+        TIMBER GAMES
+      </span>
+      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        SANDBOX
+      </span>
+    </div>
+
+    <!-- Coins, Shop & Lab Pills -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <div class="flex items-center gap-1.5 bg-white border border-gray-300 rounded-full px-2.5 py-1 shadow-sm text-xs font-bold text-gray-800" title="Earn coins from battles to unlock new characters & fuse hybrids!">
+        <span>🪙</span>
+        <span id="coinDisplay">250</span>
+      </div>
+
+      <button id="openShopBtn" class="bg-white hover:bg-amber-50 border border-gray-300 hover:border-gray-900 rounded-full px-2.5 py-1 shadow-sm text-xs font-semibold text-gray-800 flex items-center gap-1 transition">
+        <span>🛒</span>
+        <span>Shop</span>
+      </button>
+
+      <button id="openLabBtn" class="bg-white hover:bg-purple-50 border border-gray-300 hover:border-gray-900 rounded-full px-2.5 py-1 shadow-sm text-xs font-semibold text-gray-800 flex items-center gap-1 transition">
+        <span>🧬</span>
+        <span>Lab</span>
+        <span id="hybridBadge" class="hidden bg-purple-600 text-white text-[10px] px-1.5 rounded-full">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= TOP-CENTER: HAND-DRAWN TITLE ================= -->
+  <div class="fixed top-2.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none text-center">
+    <h1 class="battle-draw-logo text-xl sm:text-3xl uppercase select-none whitespace-nowrap">
+      DRAW THAT BATTLE!
+    </h1>
+    <div id="liveCounterPill" class="mt-0.5 inline-flex items-center gap-2 text-[11px] font-semibold text-gray-500 bg-white/85 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-gray-200">
+      <span id="blueCountText" class="text-blue-600">Blue: 0</span>
+      <span>•</span>
+      <span id="redCountText" class="text-red-500">Red: 0</span>
+    </div>
+  </div>
+
+  <!-- ================= TOP-RIGHT: CIRCULAR UTILITY BUTTONS (LIKE NEAL.FUN) ================= -->
+  <div class="fixed top-3 right-4 z-20 flex items-center gap-2">
+    <!-- Eraser Brush -->
+    <button id="eraserBtn" class="circle-tool-btn" title="Eraser (Scrub units & terrain)">
+      <svg class="w-4 h-4 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
+        <path d="M22 21H7"/>
+        <path d="m5 11 9 9"/>
+      </svg>
+    </button>
+
+    <!-- Clear / Broom Everything -->
+    <button id="clearBtn" class="circle-tool-btn" title="Clear Entire Canvas">
+      <svg class="w-4 h-4 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m19 5-7 7"/>
+        <path d="m5 19 3.5-3.5"/>
+        <path d="M2 22c1.5-1.5 3-4 6-4 2.5 0 4 1.5 4 4"/>
+        <path d="M14 4c2 0 6 4 6 6"/>
+      </svg>
+    </button>
+
+    <!-- Pause / Resume Battle Simulation -->
+    <button id="pauseBtn" class="circle-tool-btn" title="Pause / Resume Simulation">
+      <svg id="pauseIcon" class="w-4 h-4 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="4" width="4" height="16" rx="1"/>
+        <rect x="14" y="4" width="4" height="16" rx="1"/>
+      </svg>
+      <svg id="playIcon" class="w-4 h-4 text-gray-800 hidden" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="6 4 20 12 6 20 6 4"/>
+      </svg>
+    </button>
+
+    <!-- Sound Toggle -->
+    <button id="soundBtn" class="circle-tool-btn" title="Toggle Sound Effects">
+      <svg id="soundOnIcon" class="w-4 h-4 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg id="soundOffIcon" class="w-4 h-4 text-gray-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ================= BOTTOM-CENTER: NEAL.FUN CATEGORIZED DOCK ================= -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center max-w-[96vw]">
+    <!-- Category Tabs -->
+    <div id="categoryTabs" class="flex items-end gap-0.5 px-2 overflow-x-auto no-scrollbar max-w-full">
+      <button class="neal-tab active" data-cat="Army">Army</button>
+      <button class="neal-tab" data-cat="Animals">Animals</button>
+      <button class="neal-tab" data-cat="Mythical">Mythical</button>
+      <button class="neal-tab" data-cat="Terrain">Terrain</button>
+      <button class="neal-tab" data-cat="Hybrids">Hybrids</button>
+    </div>
+
+    <!-- Rounded White Dock Tray with Drawn Mini-Sprites -->
+    <div class="neal-dock-tray px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+      <div id="dockItemsContainer" class="flex items-center gap-1">
+        <!-- Populated dynamically via JS with custom canvas sprite icons -->
+      </div>
+    </div>
+
+    <!-- Selected Item Tooltip Label -->
+    <div id="selectedItemBanner" class="mt-1 text-[11px] font-semibold text-gray-500 bg-white/90 px-2.5 py-0.5 rounded-full border border-gray-200 shadow-2xs">
+      Swordsman — Balanced melee fighter
+    </div>
+  </div>
+
+  <!-- ================= BOTTOM-RIGHT: TEAM BATTLE TOGGLE (LIKE NEAL.FUN) ================= -->
+  <div class="fixed bottom-3.5 right-4 z-20 flex flex-col items-end gap-1.5">
+    <!-- Active Team Selector (Shown when Team Battle is ON) -->
+    <div id="teamPickerRow" class="flex items-center gap-1 bg-white border border-gray-200 rounded-full p-0.5 shadow-xs">
+      <button id="pickBlueBtn" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500 text-white transition">
+        Blue
+      </button>
+      <button id="pickRedBtn" class="px-2 py-0.5 rounded-full text-[11px] font-bold text-gray-600 hover:text-red-600 transition">
+        Red
+      </button>
+      <button id="pickAutoBtn" class="px-2 py-0.5 rounded-full text-[11px] font-bold text-gray-600 hover:text-gray-900 transition" title="Left half spawns Blue, Right half spawns Red">
+        Split
+      </button>
+    </div>
+
+    <!-- Team Battle Switch Pill -->
+    <button id="teamBattleSwitch" class="bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 shadow-xs flex items-center gap-2 cursor-pointer transition" title="Toggle Team Battle (Blue vs Red) or Free-For-All Chaos">
+      <div id="teamTogglePill" class="toggle-pill on">
+        <div class="toggle-knob"></div>
+      </div>
+      <span id="teamToggleText" class="text-xs font-semibold text-gray-700">Team battle</span>
+    </button>
+  </div>
+
+  <!-- ================= SHOP MODAL ================= -->
+  <div id="shopModal" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div class="sketch-modal w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b-2 border-[#1A1A1A] flex items-center justify-between bg-amber-50">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🛒</span>
+          <h2 class="font-display text-xl font-bold">Timber Character Shop</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-sm bg-white border-2 border-[#1A1A1A] px-3 py-1 rounded-full">
+            🪙 <span id="shopCoinCount">250</span>
+          </span>
+          <button id="closeShopBtn" class="ink-btn px-2.5 py-1 text-sm">✕</button>
+        </div>
+      </div>
+
+      <div class="px-5 py-2 bg-amber-100/60 border-b border-amber-200 text-xs text-amber-950 font-medium flex items-center justify-between">
+        <span>Unlock extra fighters, beasts, mythical creatures & terrain toys!</span>
+        <span class="font-bold">+Coins earned automatically as units clash!</span>
+      </div>
+
+      <div id="shopGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= COMBINING UNITS LAB MODAL ================= -->
+  <div id="labModal" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div class="sketch-modal w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b-2 border-[#1A1A1A] flex items-center justify-between bg-purple-50">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🧬</span>
+          <h2 class="font-display text-xl font-bold">Combining Units Lab</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-sm bg-white border-2 border-[#1A1A1A] px-3 py-1 rounded-full">
+            🪙 <span id="labCoinCount">250</span>
+          </span>
+          <button id="closeLabBtn" class="ink-btn px-2.5 py-1 text-sm">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex flex-col gap-4">
+        <p class="text-xs sm:text-sm text-gray-600 text-center">
+          Pick <strong>any two unlocked characters</strong> to fuse their weapons, abilities, and stats into a custom hybrid unit!
+        </p>
+
+        <!-- Fusion Slots -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div class="w-full sm:w-52 p-3 rounded-xl border-2 border-dashed border-gray-400 bg-gray-50 flex flex-col items-center">
+            <span class="text-[11px] font-bold uppercase text-gray-400 mb-1">Unit A</span>
+            <select id="labSelectA" class="w-full border-2 border-[#1A1A1A] rounded-lg px-2 py-1.5 text-sm font-semibold bg-white"></select>
+          </div>
+
+          <div class="w-9 h-9 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center border-2 border-[#1A1A1A] shrink-0">
+            +
+          </div>
+
+          <div class="w-full sm:w-52 p-3 rounded-xl border-2 border-dashed border-gray-400 bg-gray-50 flex flex-col items-center">
+            <span class="text-[11px] font-bold uppercase text-gray-400 mb-1">Unit B</span>
+            <select id="labSelectB" class="w-full border-2 border-[#1A1A1A] rounded-lg px-2 py-1.5 text-sm font-semibold bg-white"></select>
+          </div>
+        </div>
+
+        <!-- Preview & Fuse Button -->
+        <div id="labPreviewBox" class="p-4 rounded-xl border-2 border-[#1A1A1A] bg-purple-50/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase text-purple-700">Hybrid Result</div>
+            <div id="labResultName" class="font-display text-lg font-bold text-gray-900">Pyro-Swordsman</div>
+            <div id="labResultDesc" class="text-xs text-gray-600">Combines traits & abilities of both fighters!</div>
+          </div>
+          <button id="fuseBtn" class="ink-btn bg-purple-600 text-white px-4 py-2 text-sm shrink-0">
+            🧬 Fuse (🪙 75)
+          </button>
+        </div>
+
+        <!-- Created Hybrids List -->
+        <div>
+          <h3 class="font-display text-sm font-bold text-gray-700 mb-2">Your Created Hybrids (Added to Hybrids Tab):</h3>
+          <div id="createdHybridsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="text-xs text-gray-400 italic">No hybrids fused yet. Combine two units above!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST MESSAGE BOX ================= -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastText" class="bg-[#1A1A1A] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg">
+      Unlocked!
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO SYNTHESIZER (WEB AUDIO API — NO EXTERNAL URLS)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.08, vol = 0.08, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      pop() {
+        this.playTone(420, 'triangle', 0.06, 0.09, 680);
+      }
+
+      hit() {
+        this.playTone(170, 'sawtooth', 0.06, 0.05, 80);
+      }
+
+      shoot() {
+        this.playTone(540, 'sine', 0.07, 0.05, 290);
+      }
+
+      boom() {
+        this.playTone(110, 'sawtooth', 0.25, 0.14, 32);
+      }
+
+      coin() {
+        this.playTone(880, 'sine', 0.07, 0.08, 1320);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 2. UNIT & TERRAIN CATALOG (NEAL.FUN CATEGORIES + EXTRA TIMBER UNITS)
+    // =========================================================================
+    const CATALOG = [
+      // ---------------- ARMY ----------------
+      {
+        id: 'swordsman',
+        name: 'Swordsman',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 110,
+        dmg: 18,
+        speed: 1.55,
+        range: 24,
+        cooldown: 36,
+        radius: 12,
+        desc: 'Classic blade fighter — fast & reliable frontline warrior'
+      },
+      {
+        id: 'spearman',
+        name: 'Spearman',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 105,
+        dmg: 21,
+        speed: 1.45,
+        range: 42,
+        cooldown: 42,
+        radius: 12,
+        desc: 'Long reach pike — strikes enemies before they get close'
+      },
+      {
+        id: 'gunner',
+        name: 'Musketeer',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 80,
+        dmg: 26,
+        speed: 1.25,
+        range: 195,
+        cooldown: 65,
+        radius: 12,
+        proj: 'bullet',
+        desc: 'Fires high-velocity lead shots from afar'
+      },
+      {
+        id: 'bomber',
+        name: 'Dynamite Runner',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 70,
+        dmg: 75,
+        speed: 2.15,
+        range: 26,
+        cooldown: 20,
+        radius: 12,
+        suicideBoom: true,
+        desc: 'Sprints into crowds and detonates a massive blast!'
+      },
+      {
+        id: 'shield',
+        name: 'Riot Shield',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 250,
+        dmg: 12,
+        speed: 1.05,
+        range: 24,
+        cooldown: 45,
+        radius: 14,
+        armor: 0.45,
+        desc: 'Heavy tower shield blocks 45% of incoming damage'
+      },
+      {
+        id: 'archer',
+        name: 'Archer',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 85,
+        dmg: 17,
+        speed: 1.35,
+        range: 210,
+        cooldown: 48,
+        radius: 12,
+        proj: 'arrow',
+        desc: 'Rapid-fire bowman with arcing arrows'
+      },
+      {
+        id: 'cavalry',
+        name: 'Knight Rider',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 185,
+        dmg: 30,
+        speed: 2.45,
+        range: 30,
+        cooldown: 38,
+        radius: 15,
+        desc: 'Mounted knight charges through enemy lines'
+      },
+      {
+        id: 'ninja',
+        name: 'Shadow Ninja',
+        category: 'Army',
+        unlocked: true,
+        cost: 0,
+        hp: 90,
+        dmg: 34,
+        speed: 2.35,
+        range: 25,
+        cooldown: 24,
+        radius: 12,
+        crit: true,
+        desc: 'Lightning-fast katana strikes with critical hits'
+      },
+      {
+        id: 'medic',
+        name: 'Field Medic',
+        category: 'Army',
+        unlocked: false,
+        cost: 90,
+        hp: 95,
+        dmg: 10,
+        speed: 1.4,
+        range: 130,
+        cooldown: 45,
+        radius: 12,
+        healer: true,
+        desc: 'Heals nearby wounded teammates continuously'
+      },
+      {
+        id: 'cannon',
+        name: 'Mini Cannon',
+        category: 'Army',
+        unlocked: false,
+        cost: 140,
+        hp: 160,
+        dmg: 52,
+        speed: 0.65,
+        range: 260,
+        cooldown: 95,
+        radius: 15,
+        proj: 'cannonball',
+        desc: 'Fires explosive cannonballs with splash knockback'
+      },
+
+      // ---------------- ANIMALS ----------------
+      {
+        id: 'boar',
+        name: 'Wild Boar',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 135,
+        dmg: 24,
+        speed: 2.25,
+        range: 24,
+        cooldown: 34,
+        radius: 13,
+        desc: 'Fierce charging tusked boar that tramples foes'
+      },
+      {
+        id: 'rat',
+        name: 'Swarm Rat',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 45,
+        dmg: 12,
+        speed: 2.65,
+        range: 18,
+        cooldown: 18,
+        radius: 9,
+        desc: 'Tiny, ultra-fast critter — overwhelm with numbers!'
+      },
+      {
+        id: 'ant',
+        name: 'Giant Fire Ant',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 75,
+        dmg: 19,
+        speed: 2.0,
+        range: 20,
+        cooldown: 25,
+        radius: 11,
+        burn: true,
+        desc: 'Bites with fiery venom that deals extra burn damage'
+      },
+      {
+        id: 'gorilla',
+        name: 'Silverback Gorilla',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 260,
+        dmg: 38,
+        speed: 1.45,
+        range: 30,
+        cooldown: 46,
+        radius: 16,
+        aoeMelee: true,
+        desc: 'Ground-pounding ape that smashes multiple enemies'
+      },
+      {
+        id: 'croc',
+        name: 'Snap Crocodile',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 165,
+        dmg: 32,
+        speed: 1.55,
+        range: 26,
+        cooldown: 38,
+        radius: 14,
+        swimsFast: true,
+        desc: 'Armored reptile — swims super fast through water!'
+      },
+      {
+        id: 'piranha',
+        name: 'Angry Pufferfish',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 95,
+        dmg: 22,
+        speed: 1.9,
+        range: 24,
+        cooldown: 28,
+        radius: 12,
+        spikeBurst: true,
+        desc: 'Spiky aquatic brawler that bursts needles on death'
+      },
+      {
+        id: 'snake',
+        name: 'King Cobra',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 85,
+        dmg: 20,
+        speed: 2.1,
+        range: 140,
+        cooldown: 44,
+        radius: 11,
+        proj: 'venom',
+        desc: 'Spits toxic venom bolts that slow & poison enemies'
+      },
+      {
+        id: 'cheetah',
+        name: 'Cheetah',
+        category: 'Animals',
+        unlocked: true,
+        cost: 0,
+        hp: 105,
+        dmg: 25,
+        speed: 3.1,
+        range: 24,
+        cooldown: 26,
+        radius: 13,
+        desc: 'Fastest land predator on the sketchbook!'
+      },
+      {
+        id: 'elephant',
+        name: 'War Elephant',
+        category: 'Animals',
+        unlocked: false,
+        cost: 160,
+        hp: 420,
+        dmg: 48,
+        speed: 0.95,
+        range: 36,
+        cooldown: 55,
+        radius: 20,
+        aoeMelee: true,
+        desc: 'Colossal tusked tank with massive stomp shockwaves'
+      },
+
+      // ---------------- MYTHICAL ----------------
+      {
+        id: 'goblin',
+        name: 'Twin-Blade Goblin',
+        category: 'Mythical',
+        unlocked: true,
+        cost: 0,
+        hp: 85,
+        dmg: 22,
+        speed: 2.25,
+        range: 22,
+        cooldown: 22,
+        radius: 11,
+        desc: 'Cackling green raider with rapid twin daggers'
+      },
+      {
+        id: 'slime',
+        name: 'Pink Gelatin Slime',
+        category: 'Mythical',
+        unlocked: true,
+        cost: 0,
+        hp: 140,
+        dmg: 16,
+        speed: 1.25,
+        range: 22,
+        cooldown: 36,
+        radius: 13,
+        splits: true,
+        desc: 'Splits into two mini-slimes when defeated!'
+      },
+      {
+        id: 'wizard',
+        name: 'Arcane Wizard',
+        category: 'Mythical',
+        unlocked: true,
+        cost: 0,
+        hp: 90,
+        dmg: 34,
+        speed: 1.2,
+        range: 220,
+        cooldown: 62,
+        radius: 13,
+        proj: 'fireball',
+        desc: 'Launches exploding fireballs from a magic staff'
+      },
+      {
+        id: 'ogre',
+        name: 'Club Ogre',
+        category: 'Mythical',
+        unlocked: true,
+        cost: 0,
+        hp: 310,
+        dmg: 44,
+        speed: 1.0,
+        range: 34,
+        cooldown: 56,
+        radius: 17,
+        aoeMelee: true,
+        desc: 'Towering brute swings a spiked tree-trunk club'
+      },
+      {
+        id: 'dragon',
+        name: 'Fire Wyvern',
+        category: 'Mythical',
+        unlocked: true,
+        cost: 0,
+        hp: 210,
+        dmg: 30,
+        speed: 1.85,
+        range: 155,
+        cooldown: 42,
+        radius: 15,
+        flying: true,
+        proj: 'firebreath',
+        desc: 'Flies over water & walls while breathing fire!'
+      },
+      {
+        id: 'reaper',
+        name: 'Shadow Wraith',
+        category: 'Mythical',
+        unlocked: true,
+        cost: 0,
+        hp: 120,
+        dmg: 36,
+        speed: 1.95,
+        range: 28,
+        cooldown: 34,
+        radius: 13,
+        lifesteal: true,
+        desc: 'Drains life force from enemies on every hit'
+      },
+      {
+        id: 'frostmage',
+        name: 'Frost Lich',
+        category: 'Mythical',
+        unlocked: false,
+        cost: 120,
+        hp: 110,
+        dmg: 24,
+        speed: 1.25,
+        range: 210,
+        cooldown: 52,
+        radius: 13,
+        proj: 'icebolt',
+        desc: 'Freezes enemies in solid ice blocks!'
+      },
+      {
+        id: 'golem',
+        name: 'Crystal Golem',
+        category: 'Mythical',
+        unlocked: false,
+        cost: 180,
+        hp: 480,
+        dmg: 45,
+        speed: 0.85,
+        range: 32,
+        cooldown: 58,
+        radius: 19,
+        armor: 0.35,
+        desc: 'Near-indestructible stone titan with crystal armor'
+      },
+
+      // ---------------- TERRAIN ----------------
+      {
+        id: 'wall',
+        name: 'Stone Wall',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'wall',
+        desc: 'Draw solid stone barricades to block paths & arrows'
+      },
+      {
+        id: 'water',
+        name: 'Water Pool',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'water',
+        desc: 'Slows down land units (Crocodiles & Dragons cross easily)'
+      },
+      {
+        id: 'ice',
+        name: 'Slippery Ice',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'ice',
+        desc: 'Boosts movement speed of anyone sliding across it!'
+      },
+      {
+        id: 'mine',
+        name: 'Land Mine',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'mine',
+        desc: 'Hidden pressure trap — explodes when stepped on!'
+      },
+      {
+        id: 'banana',
+        name: 'Banana Peel',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'banana',
+        desc: 'Makes warriors slip, spin out, and get stunned!'
+      },
+      {
+        id: 'barrel',
+        name: 'TNT Barrel',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'barrel',
+        desc: 'Explosive red drum — chain-reacts when hit!'
+      },
+      {
+        id: 'tree',
+        name: 'Forest Tree',
+        category: 'Terrain',
+        unlocked: true,
+        cost: 0,
+        isTerrain: true,
+        terrainType: 'tree',
+        desc: 'Scenic oak tree that provides cover & blocks shots'
+      },
+      {
+        id: 'healpad',
+        name: 'Healing Spring',
+        category: 'Terrain',
+        unlocked: false,
+        cost: 100,
+        isTerrain: true,
+        terrainType: 'healpad',
+        desc: 'Glowing fountain that regenerates HP for units standing in it'
+      },
+      {
+        id: 'bouncepad',
+        name: 'Jump Pad',
+        category: 'Terrain',
+        unlocked: false,
+        cost: 110,
+        isTerrain: true,
+        terrainType: 'bouncepad',
+        desc: 'Launches warriors flying forward into the fray!'
+      }
+    ];
+
+    // =========================================================================
+    // 3. GAME STATE
+    // =========================================================================
+    const state = {
+      coins: 250,
+      activeCategory: 'Army',
+      selectedItemId: 'swordsman',
+      eraserActive: false,
+      paused: false,
+      teamBattle: true,      // Toggleable Team Battle (Blue vs Red) vs FFA Chaos
+      spawnTeamMode: 'split', // 'blue', 'red', 'split'
+      units: [],
+      terrains: [],
+      projectiles: [],
+      particles: [],
+      floatingTexts: [],
+      hybrids: [],
+      isDrawing: false,
+      lastDrawPos: null,
+      pointerPos: { x: -100, y: -100 },
+      screenShake: 0,
+      coinProgress: 0
+    };
+
+    // =========================================================================
+    // 4. CANVAS SETUP & RESPONSIVE RESIZING
+    // =========================================================================
+    const canvas = document.getElementById('battleCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // =========================================================================
+    // 5. HAND-DRAWN CARTOON SPRITE RENDERER (UNITS & TERRAIN)
+    // =========================================================================
+    function drawEntityArt(c, id, teamColor, walkPhase = 0, facing = 1, isHybrid = false, hybridData = null) {
+      c.save();
+      c.scale(facing, 1);
+
+      const bob = Math.sin(walkPhase) * 2.2;
+      c.translate(0, bob);
+
+      // Shadow under unit
+      c.fillStyle = 'rgba(0,0,0,0.12)';
+      c.beginPath();
+      c.ellipse(0, 11 - bob, 9, 3.5, 0, 0, Math.PI * 2);
+      c.fill();
+
+      const bodyFill = teamColor || '#6B7280';
+      c.lineWidth = 2;
+      c.strokeStyle = '#1A1A1A';
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      // Hybrid aura ring
+      if (isHybrid) {
+        c.save();
+        c.strokeStyle = '#9333EA';
+        c.lineWidth = 1.5;
+        c.setLineDash([3, 3]);
+        c.beginPath();
+        c.arc(0, 0, 15, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+
+      const baseId = hybridData ? hybridData.baseA : id;
+
+      switch (baseId) {
+        // ---- ARMY ----
+        case 'swordsman':
+        case 'spearman':
+        case 'gunner':
+        case 'bomber':
+        case 'shield':
+        case 'archer':
+        case 'ninja':
+        case 'medic': {
+          // Cute round bean-body character like Neal.fun Battle Draw!
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.roundRect(-8, -9, 16, 19, 8);
+          c.fill();
+          c.stroke();
+
+          // Cute dot eyes
+          c.fillStyle = '#1A1A1A';
+          c.beginPath();
+          c.arc(3, -3, 1.5, 0, Math.PI * 2);
+          c.arc(7, -3, 1.5, 0, Math.PI * 2);
+          c.fill();
+
+          // Headgear & Weapons
+          if (baseId === 'swordsman') {
+            // Helmet band
+            c.fillStyle = '#E5E7EB';
+            c.fillRect(-7, -7, 14, 3);
+            // Sword
+            c.strokeStyle = '#1A1A1A';
+            c.fillStyle = '#D1D5DB';
+            c.beginPath();
+            c.moveTo(8, 2);
+            c.lineTo(19, -5);
+            c.lineTo(21, -3);
+            c.lineTo(10, 4);
+            c.closePath();
+            c.fill();
+            c.stroke();
+          } else if (baseId === 'spearman') {
+            // Long Spear
+            c.strokeStyle = '#78350F';
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.moveTo(-6, 4);
+            c.lineTo(22, -2);
+            c.stroke();
+            c.fillStyle = '#9CA3AF';
+            c.strokeStyle = '#1A1A1A';
+            c.lineWidth = 1.6;
+            c.beginPath();
+            c.moveTo(22, -2);
+            c.lineTo(17, -5);
+            c.lineTo(17, 1);
+            c.closePath();
+            c.fill();
+            c.stroke();
+          } else if (baseId === 'gunner') {
+            // Cowboy/Explorer Hat
+            c.fillStyle = '#92400E';
+            c.beginPath();
+            c.ellipse(0, -9, 11, 3, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            // Rifle
+            c.fillStyle = '#374151';
+            c.fillRect(6, 0, 14, 3.5);
+            c.strokeRect(6, 0, 14, 3.5);
+          } else if (baseId === 'bomber') {
+            // Headband
+            c.fillStyle = '#FACC15';
+            c.fillRect(-8, -6, 16, 3);
+            // Dynamite stick
+            c.fillStyle = '#EF4444';
+            c.fillRect(8, -2, 5, 10);
+            c.strokeRect(8, -2, 5, 10);
+            c.fillStyle = '#FDE047';
+            c.beginPath();
+            c.arc(10.5, -4, 2.5, 0, Math.PI * 2);
+            c.fill();
+          } else if (baseId === 'shield') {
+            // Big Tower Shield
+            c.fillStyle = '#60A5FA';
+            c.beginPath();
+            c.roundRect(5, -8, 7, 18, 3);
+            c.fill();
+            c.stroke();
+          } else if (baseId === 'archer') {
+            // Robin Hood cap
+            c.fillStyle = '#16A34A';
+            c.beginPath();
+            c.moveTo(-8, -7);
+            c.lineTo(0, -14);
+            c.lineTo(8, -7);
+            c.closePath();
+            c.fill();
+            c.stroke();
+            // Bow
+            c.strokeStyle = '#92400E';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.arc(8, 1, 8, -Math.PI / 2.2, Math.PI / 2.2);
+            c.stroke();
+          } else if (baseId === 'ninja') {
+            // Ninja mask & katana
+            c.fillStyle = '#111827';
+            c.beginPath();
+            c.roundRect(-8, -9, 16, 19, 8);
+            c.fill();
+            c.fillStyle = '#FDE68A';
+            c.fillRect(0, -5, 8, 4);
+            c.fillStyle = '#111827';
+            c.fillRect(2, -4, 1.5, 2);
+            c.fillRect(6, -4, 1.5, 2);
+            // Katana
+            c.strokeStyle = '#E5E7EB';
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.moveTo(7, 3);
+            c.lineTo(19, -7);
+            c.stroke();
+          } else if (baseId === 'medic') {
+            // White Medic Helmet + Red Cross
+            c.fillStyle = '#FFFFFF';
+            c.beginPath();
+            c.arc(0, -5, 8, Math.PI, 0);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#EF4444';
+            c.fillRect(-1.5, -11, 3, 7);
+            c.fillRect(-3.5, -9, 7, 3);
+          }
+          break;
+        }
+
+        case 'cavalry': {
+          // White horse + Knight rider
+          c.fillStyle = '#F9FAFB';
+          c.beginPath();
+          c.roundRect(-12, 0, 22, 10, 5);
+          c.fill();
+          c.stroke();
+          // Horse head
+          c.beginPath();
+          c.roundRect(6, -7, 7, 10, 3);
+          c.fill();
+          c.stroke();
+          // Rider
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.roundRect(-6, -12, 11, 13, 5);
+          c.fill();
+          c.stroke();
+          // Lance
+          c.strokeStyle = '#1A1A1A';
+          c.beginPath();
+          c.moveTo(2, -4);
+          c.lineTo(22, -4);
+          c.stroke();
+          break;
+        }
+
+        case 'cannon': {
+          // Wooden wheels + Iron barrel
+          c.fillStyle = '#1F2937';
+          c.beginPath();
+          c.roundRect(-10, -7, 22, 11, 4);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(-3, 6, 6, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          break;
+        }
+
+        // ---- ANIMALS ----
+        case 'boar': {
+          c.fillStyle = '#92400E';
+          c.beginPath();
+          c.ellipse(0, 1, 12, 8, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Tusks
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.moveTo(10, 2);
+          c.lineTo(16, -2);
+          c.lineTo(12, 5);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // Team collar
+          c.strokeStyle = bodyFill;
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(5, -6);
+          c.lineTo(5, 8);
+          c.stroke();
+          break;
+        }
+
+        case 'rat': {
+          c.fillStyle = '#9CA3AF';
+          c.beginPath();
+          c.ellipse(0, 3, 8, 5, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Pink tail
+          c.strokeStyle = '#F472B6';
+          c.beginPath();
+          c.moveTo(-8, 3);
+          c.quadraticCurveTo(-14, -2, -16, 4);
+          c.stroke();
+          // Team dot
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(2, 1, 2.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        case 'ant': {
+          c.fillStyle = '#DC2626';
+          c.beginPath();
+          c.arc(-6, 3, 4.5, 0, Math.PI * 2);
+          c.arc(0, 2, 3.5, 0, Math.PI * 2);
+          c.arc(6, 1, 4, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Team stripe
+          c.fillStyle = bodyFill;
+          c.fillRect(-7, 0, 3, 6);
+          break;
+        }
+
+        case 'gorilla': {
+          c.fillStyle = '#374151';
+          c.beginPath();
+          c.roundRect(-12, -11, 24, 22, 9);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.fillRect(-8, -3, 16, 4);
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.arc(4, -6, 1.8, 0, Math.PI * 2);
+          c.arc(8, -6, 1.8, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        case 'croc': {
+          c.fillStyle = '#16A34A';
+          c.beginPath();
+          c.roundRect(-14, -2, 28, 9, 4);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.fillRect(-4, -3, 6, 3);
+          break;
+        }
+
+        case 'piranha': {
+          c.fillStyle = '#F97316';
+          c.beginPath();
+          c.arc(0, 0, 10, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.moveTo(-9, 0);
+          c.lineTo(-15, -5);
+          c.lineTo(-15, 5);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          break;
+        }
+
+        case 'snake': {
+          c.strokeStyle = '#15803D';
+          c.lineWidth = 4.5;
+          c.beginPath();
+          c.moveTo(-12, 5);
+          c.quadraticCurveTo(-4, -4, 2, 4);
+          c.quadraticCurveTo(7, -6, 11, -3);
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(10, -3, 3.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        case 'cheetah': {
+          c.fillStyle = '#FBBF24';
+          c.beginPath();
+          c.roundRect(-12, -3, 24, 9, 4);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.fillRect(-2, -4, 4, 11);
+          break;
+        }
+
+        case 'elephant': {
+          c.fillStyle = '#9CA3AF';
+          c.beginPath();
+          c.roundRect(-15, -13, 28, 24, 10);
+          c.fill();
+          c.stroke();
+          // Trunk
+          c.strokeStyle = '#6B7280';
+          c.lineWidth = 4;
+          c.beginPath();
+          c.moveTo(12, -2);
+          c.quadraticCurveTo(20, 2, 16, 9);
+          c.stroke();
+          // Team saddle
+          c.fillStyle = bodyFill;
+          c.fillRect(-8, -13, 14, 7);
+          break;
+        }
+
+        // ---- MYTHICAL ----
+        case 'goblin': {
+          c.fillStyle = '#4ADE80';
+          c.beginPath();
+          c.roundRect(-8, -8, 16, 17, 7);
+          c.fill();
+          c.stroke();
+          // Pointy ears
+          c.beginPath();
+          c.moveTo(-8, -4);
+          c.lineTo(-14, -7);
+          c.lineTo(-8, 0);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.fillRect(-7, 2, 14, 4);
+          break;
+        }
+
+        case 'slime': {
+          c.fillStyle = '#F472B6';
+          c.beginPath();
+          c.arc(0, 2, 11, Math.PI, 0);
+          c.quadraticCurveTo(12, 10, 0, 10);
+          c.quadraticCurveTo(-12, 10, -11, 2);
+          c.fill();
+          c.stroke();
+          // Team ribbon
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(0, -8, 3.5, 0, Math.PI * 2);
+          c.fill();
+          // Cute eyes
+          c.fillStyle = '#1A1A1A';
+          c.beginPath();
+          c.arc(3, 2, 1.5, 0, Math.PI * 2);
+          c.arc(7, 2, 1.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        case 'wizard':
+        case 'frostmage': {
+          c.fillStyle = baseId === 'frostmage' ? '#38BDF8' : bodyFill;
+          c.beginPath();
+          c.roundRect(-8, -7, 16, 17, 7);
+          c.fill();
+          c.stroke();
+          // Wizard Pointed Hat
+          c.fillStyle = baseId === 'frostmage' ? '#0284C7' : '#6D28D9';
+          c.beginPath();
+          c.moveTo(-11, -7);
+          c.lineTo(0, -21);
+          c.lineTo(11, -7);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // Magic Staff
+          c.strokeStyle = '#78350F';
+          c.beginPath();
+          c.moveTo(10, 9);
+          c.lineTo(12, -11);
+          c.stroke();
+          c.fillStyle = baseId === 'frostmage' ? '#BAE6FD' : '#FACC15';
+          c.beginPath();
+          c.arc(12, -12, 3.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        case 'ogre':
+        case 'golem': {
+          c.fillStyle = baseId === 'golem' ? '#67E8F9' : '#D97706';
+          c.beginPath();
+          c.roundRect(-13, -13, 26, 24, 9);
+          c.fill();
+          c.stroke();
+          c.fillStyle = bodyFill;
+          c.fillRect(-11, 1, 22, 5);
+          break;
+        }
+
+        case 'dragon': {
+          // Wings
+          c.fillStyle = '#FCA5A5';
+          c.beginPath();
+          c.moveTo(-2, -3);
+          c.lineTo(-14, -15 + Math.sin(walkPhase * 1.5) * 4);
+          c.lineTo(-8, 2);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // Body
+          c.fillStyle = '#DC2626';
+          c.beginPath();
+          c.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Team crest
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(2, -6, 3.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        case 'reaper': {
+          c.fillStyle = '#1F2937';
+          c.beginPath();
+          c.moveTo(-9, 10);
+          c.lineTo(-8, -9);
+          c.quadraticCurveTo(0, -14, 8, -9);
+          c.lineTo(9, 10);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // Glowing eyes
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(3, -4, 2, 0, Math.PI * 2);
+          c.arc(7, -4, 2, 0, Math.PI * 2);
+          c.fill();
+          // Scythe
+          c.strokeStyle = '#9CA3AF';
+          c.beginPath();
+          c.moveTo(10, 10);
+          c.lineTo(10, -12);
+          c.quadraticCurveTo(20, -13, 18, -5);
+          c.stroke();
+          break;
+        }
+
+        default: {
+          c.fillStyle = bodyFill;
+          c.beginPath();
+          c.arc(0, 0, 10, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+      }
+
+      c.restore();
+    }
+
+    // Draw mini sprite icon onto a small canvas element for the Dock & Shop
+    function createMiniSpriteCanvas(item) {
+      const mini = document.createElement('canvas');
+      mini.width = 40;
+      mini.height = 40;
+      const mc = mini.getContext('2d');
+      mc.translate(20, 21);
+
+      if (item.isTerrain) {
+        drawTerrainSprite(mc, item.terrainType, 0, 0, 13);
+      } else {
+        drawEntityArt(mc, item.id, '#3B82F6', 0, 1, !!item.isHybrid, item);
+      }
+      return mini;
+    }
+
+    function drawTerrainSprite(c, type, x, y, r = 16) {
+      c.save();
+      c.translate(x, y);
+      c.lineWidth = 2;
+      c.strokeStyle = '#1A1A1A';
+
+      switch (type) {
+        case 'wall':
+          c.fillStyle = '#6B7280';
+          c.beginPath();
+          c.roundRect(-r, -r * 0.75, r * 2, r * 1.5, 4);
+          c.fill();
+          c.stroke();
+          c.strokeStyle = '#374151';
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(-r + 3, 0);
+          c.lineTo(r - 3, 0);
+          c.stroke();
+          break;
+
+        case 'water':
+          c.fillStyle = 'rgba(59, 130, 246, 0.35)';
+          c.strokeStyle = '#2563EB';
+          c.beginPath();
+          c.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          break;
+
+        case 'ice':
+          c.fillStyle = 'rgba(186, 230, 253, 0.65)';
+          c.strokeStyle = '#0284C7';
+          c.beginPath();
+          c.roundRect(-r, -r, r * 2, r * 2, 6);
+          c.fill();
+          c.stroke();
+          break;
+
+        case 'mine':
+          c.fillStyle = '#4B5563';
+          c.beginPath();
+          c.arc(0, 0, r * 0.75, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#EF4444';
+          c.beginPath();
+          c.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+          c.fill();
+          break;
+
+        case 'banana':
+          c.fillStyle = '#FACC15';
+          c.beginPath();
+          c.arc(0, -2, r * 0.75, 0.2, Math.PI - 0.2);
+          c.lineWidth = 4;
+          c.strokeStyle = '#EAB308';
+          c.stroke();
+          break;
+
+        case 'barrel':
+          c.fillStyle = '#EF4444';
+          c.beginPath();
+          c.roundRect(-r * 0.65, -r * 0.85, r * 1.3, r * 1.7, 3);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#FACC15';
+          c.fillRect(-r * 0.65, -2, r * 1.3, 4);
+          break;
+
+        case 'tree':
+          c.fillStyle = '#78350F';
+          c.fillRect(-3, 2, 6, r * 0.8);
+          c.fillStyle = '#22C55E';
+          c.beginPath();
+          c.arc(0, -3, r * 0.85, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          break;
+
+        case 'healpad':
+          c.fillStyle = 'rgba(52, 211, 153, 0.3)';
+          c.strokeStyle = '#10B981';
+          c.beginPath();
+          c.arc(0, 0, r * 1.1, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#10B981';
+          c.fillRect(-2, -6, 4, 12);
+          c.fillRect(-6, -2, 12, 4);
+          break;
+
+        case 'bouncepad':
+          c.fillStyle = '#F97316';
+          c.beginPath();
+          c.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.strokeStyle = '#FFFFFF';
+          c.beginPath();
+          c.moveTo(-4, 2);
+          c.lineTo(0, -4);
+          c.lineTo(4, 2);
+          c.stroke();
+          break;
+      }
+
+      c.restore();
+    }
+
+    // =========================================================================
+    // 6. UI DOCK, CATEGORIES, SHOP & COMBINING LAB RENDERING
+    // =========================================================================
+    const dockItemsContainer = document.getElementById('dockItemsContainer');
+    const selectedItemBanner = document.getElementById('selectedItemBanner');
+
+    function getAllAvailableItems() {
+      return [...CATALOG, ...state.hybrids];
+    }
+
+    function getItemById(id) {
+      return getAllAvailableItems().find(i => i.id === id) || CATALOG[0];
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 1800);
+    }
+
+    function updateCoinDisplays() {
+      document.getElementById('coinDisplay').textContent = state.coins;
+      document.getElementById('shopCoinCount').textContent = state.coins;
+      document.getElementById('labCoinCount').textContent = state.coins;
+    }
+
+    function renderDock() {
+      dockItemsContainer.innerHTML = '';
+      const items = getAllAvailableItems().filter(
+        item => item.category === state.activeCategory && item.unlocked
+      );
+
+      if (items.length === 0) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.className = 'px-4 py-2 text-xs text-gray-500 font-medium';
+        emptyMsg.textContent = state.activeCategory === 'Hybrids'
+          ? 'No hybrids yet — open the 🧬 Lab to fuse two units!'
+          : 'Unlock items in the 🛒 Shop!';
+        dockItemsContainer.appendChild(emptyMsg);
+        return;
+      }
+
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        const isSelected = !state.eraserActive && state.selectedItemId === item.id;
+        btn.className = `unit-slot ${isSelected ? 'selected' : ''}`;
+        btn.title = `${item.name}: ${item.desc}`;
+
+        const mini = createMiniSpriteCanvas(item);
+        btn.appendChild(mini);
+
+        btn.addEventListener('click', () => {
+          state.eraserActive = false;
+          document.getElementById('eraserBtn').classList.remove('active');
+          state.selectedItemId = item.id;
+          sfx.pop();
+          renderDock();
+          updateSelectedBanner();
+        });
+
+        dockItemsContainer.appendChild(btn);
+      });
+
+      updateSelectedBanner();
+    }
+
+    function updateSelectedBanner() {
+      if (state.eraserActive) {
+        selectedItemBanner.textContent = 'Eraser — Drag across canvas to erase units & terrain';
+        return;
+      }
+      const item = getItemById(state.selectedItemId);
+      if (item) {
+        selectedItemBanner.textContent = `${item.name} — ${item.desc}`;
+      }
+    }
+
+    // Category Tabs Click
+    document.querySelectorAll('.neal-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.neal-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.activeCategory = tab.dataset.cat;
+        const firstInCat = getAllAvailableItems().find(i => i.category === state.activeCategory && i.unlocked);
+        if (firstInCat) {
+          state.selectedItemId = firstInCat.id;
+          state.eraserActive = false;
+          document.getElementById('eraserBtn').classList.remove('active');
+        }
+        sfx.pop();
+        renderDock();
+      });
+    });
+
+    // =========================================================================
+    // 7. TOP-RIGHT UTILITY BUTTONS & BOTTOM-RIGHT TEAM BATTLE TOGGLE
+    // =========================================================================
+    document.getElementById('eraserBtn').addEventListener('click', () => {
+      state.eraserActive = !state.eraserActive;
+      document.getElementById('eraserBtn').classList.toggle('active', state.eraserActive);
+      sfx.pop();
+      renderDock();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      state.units = [];
+      state.terrains = [];
+      state.projectiles = [];
+      state.particles = [];
+      state.floatingTexts = [];
+      sfx.boom();
+      showToast('Canvas cleared!');
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      state.paused = !state.paused;
+      document.getElementById('pauseIcon').classList.toggle('hidden', state.paused);
+      document.getElementById('playIcon').classList.toggle('hidden', !state.paused);
+      sfx.pop();
+      showToast(state.paused ? 'Simulation Paused — Draw freely!' : 'Battle Resumed!');
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+    });
+
+    // Team Battle Switch (Bottom Right)
+    const teamBattleSwitch = document.getElementById('teamBattleSwitch');
+    const teamTogglePill = document.getElementById('teamTogglePill');
+    const teamToggleText = document.getElementById('teamToggleText');
+    const teamPickerRow = document.getElementById('teamPickerRow');
+
+    teamBattleSwitch.addEventListener('click', () => {
+      state.teamBattle = !state.teamBattle;
+      teamTogglePill.classList.toggle('on', state.teamBattle);
+      teamToggleText.textContent = state.teamBattle ? 'Team battle' : 'Free-for-all';
+      teamPickerRow.classList.toggle('hidden', !state.teamBattle);
+      sfx.pop();
+      showToast(state.teamBattle ? 'Team Battle ON: Blue vs. Red' : 'Team Battle OFF: Free-For-All Chaos!');
+    });
+
+    // Team Picker Buttons (Blue / Red / Split)
+    function setSpawnTeamMode(mode) {
+      state.spawnTeamMode = mode;
+      const btns = {
+        blue: document.getElementById('pickBlueBtn'),
+        red: document.getElementById('pickRedBtn'),
+        split: document.getElementById('pickAutoBtn')
+      };
+      Object.entries(btns).forEach(([k, el]) => {
+        if (k === mode) {
+          el.className = `px-2 py-0.5 rounded-full text-[11px] font-bold text-white transition ${
+            k === 'blue' ? 'bg-blue-500' : k === 'red' ? 'bg-red-500' : 'bg-gray-800'
+          }`;
+        } else {
+          el.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold text-gray-600 hover:text-gray-900 transition';
+        }
+      });
+      sfx.pop();
+    }
+
+    document.getElementById('pickBlueBtn').addEventListener('click', () => setSpawnTeamMode('blue'));
+    document.getElementById('pickRedBtn').addEventListener('click', () => setSpawnTeamMode('red'));
+    document.getElementById('pickAutoBtn').addEventListener('click', () => setSpawnTeamMode('split'));
+
+    // =========================================================================
+    // 8. SHOP MODAL LOGIC
+    // =========================================================================
+    const shopModal = document.getElementById('shopModal');
+    const shopGrid = document.getElementById('shopGrid');
+
+    function renderShop() {
+      shopGrid.innerHTML = '';
+      const shopItems = CATALOG.filter(i => i.cost > 0);
+
+      shopItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-xl border-2 border-[#1A1A1A] bg-white flex items-center justify-between gap-3';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5';
+        const icon = createMiniSpriteCanvas(item);
+        left.appendChild(icon);
+
+        const info = document.createElement('div');
+        info.innerHTML = `
+          <div class="font-display font-bold text-sm text-gray-900">${item.name} <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">${item.category}</span></div>
+          <div class="text-[11px] text-gray-600 leading-tight">${item.desc}</div>
+        `;
+        left.appendChild(info);
+
+        const btn = document.createElement('button');
+        if (item.unlocked) {
+          btn.className = 'ink-btn px-3 py-1.5 text-xs bg-emerald-100 text-emerald-900 shrink-0';
+          btn.textContent = '✓ Owned';
+          btn.disabled = true;
+        } else {
+          btn.className = 'ink-btn px-3 py-1.5 text-xs bg-amber-300 shrink-0';
+          btn.textContent = `🪙 ${item.cost}`;
+          btn.disabled = state.coins < item.cost;
+          btn.addEventListener('click', () => {
+            if (state.coins >= item.cost) {
+              state.coins -= item.cost;
+              item.unlocked = true;
+              sfx.coin();
+              updateCoinDisplays();
+              renderShop();
+              renderDock();
+              showToast(`Unlocked ${item.name}!`);
+            }
+          });
+        }
+
+        card.appendChild(left);
+        card.appendChild(btn);
+        shopGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById('openShopBtn').addEventListener('click', () => {
+      renderShop();
+      shopModal.classList.remove('hidden');
+      shopModal.classList.add('flex');
+      sfx.pop();
+    });
+
+    document.getElementById('closeShopBtn').addEventListener('click', () => {
+      shopModal.classList.add('hidden');
+      shopModal.classList.remove('flex');
+    });
+
+    // =========================================================================
+    // 9. COMBINING UNITS LAB LOGIC
+    // =========================================================================
+    const labModal = document.getElementById('labModal');
+    const labSelectA = document.getElementById('labSelectA');
+    const labSelectB = document.getElementById('labSelectB');
+
+    function buildHybridPreview(unitA, unitB) {
+      const prefix = unitA.name.split(' ')[0];
+      const suffix = unitB.name.split(' ').slice(-1)[0];
+      const name = unitA.id === unitB.id ? `Mega ${unitA.name}` : `${prefix}-${suffix}`;
+      return {
+        id: `hybrid_${unitA.id}_${unitB.id}_${Date.now()}`,
+        name,
+        category: 'Hybrids',
+        unlocked: true,
+        isHybrid: true,
+        baseA: unitA.id,
+        baseB: unitB.id,
+        hp: Math.round((unitA.hp + unitB.hp) * 0.72),
+        dmg: Math.round((unitA.dmg + unitB.dmg) * 0.72),
+        speed: Number(((unitA.speed + unitB.speed) * 0.55).toFixed(2)),
+        range: Math.max(unitA.range, unitB.range),
+        cooldown: Math.max(16, Math.round((unitA.cooldown + unitB.cooldown) * 0.48)),
+        radius: Math.max(unitA.radius, unitB.radius),
+        proj: unitA.proj || unitB.proj || null,
+        flying: !!(unitA.flying || unitB.flying),
+        lifesteal: !!(unitA.lifesteal || unitB.lifesteal),
+        splits: !!(unitA.splits || unitB.splits),
+        healer: !!(unitA.healer || unitB.healer),
+        aoeMelee: !!(unitA.aoeMelee || unitB.aoeMelee),
+        armor: Math.max(unitA.armor || 0, unitB.armor || 0),
+        desc: `Hybrid of ${unitA.name} + ${unitB.name}`
+      };
+    }
+
+    function updateLabPreview() {
+      const uA = getItemById(labSelectA.value);
+      const uB = getItemById(labSelectB.value);
+      if (!uA || !uB) return;
+      const preview = buildHybridPreview(uA, uB);
+      document.getElementById('labResultName').textContent = preview.name;
+      document.getElementById('labResultDesc').textContent =
+        `HP: ${preview.hp} • DMG: ${preview.dmg} • SPD: ${preview.speed} • ${preview.desc}`;
+      document.getElementById('fuseBtn').disabled = state.coins < 75;
+    }
+
+    function renderLab() {
+      const unlockedUnits = CATALOG.filter(i => !i.isTerrain && i.unlocked);
+      labSelectA.innerHTML = '';
+      labSelectB.innerHTML = '';
+
+      unlockedUnits.forEach((u, idx) => {
+        const optA = new Option(`${u.name} (${u.category})`, u.id);
+        const optB = new Option(`${u.name} (${u.category})`, u.id);
+        labSelectA.add(optA);
+        labSelectB.add(optB);
+        if (idx === 1) labSelectB.selectedIndex = 1;
+      });
+
+      updateLabPreview();
+
+      const listEl = document.getElementById('createdHybridsList');
+      listEl.innerHTML = '';
+      if (state.hybrids.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-gray-400 italic col-span-2">No hybrids fused yet. Combine two units above!</div>';
+      } else {
+        state.hybrids.forEach(h => {
+          const badge = document.createElement('div');
+          badge.className = 'p-2 rounded-lg border border-purple-300 bg-purple-50 flex items-center gap-2 text-xs font-semibold';
+          badge.appendChild(createMiniSpriteCanvas(h));
+          badge.insertAdjacentHTML('beforeend', `<div><div class="font-bold text-purple-950">${h.name}</div><div class="text-[10px] text-purple-700">${h.desc}</div></div>`);
+          listEl.appendChild(badge);
+        });
+      }
+    }
+
+    labSelectA.addEventListener('change', updateLabPreview);
+    labSelectB.addEventListener('change', updateLabPreview);
+
+    document.getElementById('fuseBtn').addEventListener('click', () => {
+      if (state.coins < 75) return;
+      const uA = getItemById(labSelectA.value);
+      const uB = getItemById(labSelectB.value);
+      const hybrid = buildHybridPreview(uA, uB);
+
+      state.coins -= 75;
+      state.hybrids.push(hybrid);
+
+      const badge = document.getElementById('hybridBadge');
+      badge.textContent = state.hybrids.length;
+      badge.classList.remove('hidden');
+
+      sfx.coin();
+      updateCoinDisplays();
+      renderLab();
+
+      // Switch directly to Hybrids tab so the user can immediately draw their new creation!
+      state.activeCategory = 'Hybrids';
+      state.selectedItemId = hybrid.id;
+      document.querySelectorAll('.neal-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.cat === 'Hybrids');
+      });
+      renderDock();
+      showToast(`Fused ${hybrid.name}! Selected in Hybrids tab!`);
+    });
+
+    document.getElementById('openLabBtn').addEventListener('click', () => {
+      renderLab();
+      labModal.classList.remove('hidden');
+      labModal.classList.add('flex');
+      sfx.pop();
+    });
+
+    document.getElementById('closeLabBtn').addEventListener('click', () => {
+      labModal.classList.add('hidden');
+      labModal.classList.remove('flex');
+    });
+
+    // =========================================================================
+    // 10. SANDBOX SPAWNING & DRAWING INTERACTION
+    // =========================================================================
+    const FFA_COLORS = ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'];
+
+    function spawnAt(x, y) {
+      if (state.eraserActive) {
+        const eraseRadius = 26;
+        state.units = state.units.filter(u => Math.hypot(u.x - x, u.y - y) > eraseRadius);
+        state.terrains = state.terrains.filter(t => Math.hypot(t.x - x, t.y - y) > eraseRadius);
+        return;
+      }
+
+      const item = getItemById(state.selectedItemId);
+      if (!item) return;
+
+      if (item.isTerrain) {
+        // Prevent overlapping identical terrain blobs too tightly
+        const tooClose = state.terrains.some(t => Math.hypot(t.x - x, t.y - y) < 18);
+        if (!tooClose) {
+          state.terrains.push({
+            id: Math.random().toString(36).slice(2),
+            type: item.terrainType,
+            x,
+            y,
+            r: item.terrainType === 'water' || item.terrainType === 'ice' ? 28 : 17,
+            hp: item.terrainType === 'wall' ? 350 : item.terrainType === 'barrel' ? 40 : 9999
+          });
+          sfx.pop();
+        }
+        return;
+      }
+
+      // Determine Team
+      let team = 'blue';
+      let color = '#3B82F6';
+      if (!state.teamBattle) {
+        team = 'ffa_' + Math.random().toString(36).slice(2, 7);
+        color = FFA_COLORS[Math.floor(Math.random() * FFA_COLORS.length)];
+      } else {
+        if (state.spawnTeamMode === 'blue') {
+          team = 'blue';
+          color = '#3B82F6';
+        } else if (state.spawnTeamMode === 'red') {
+          team = 'red';
+          color = '#EF4444';
+        } else {
+          team = x < W * 0.5 ? 'blue' : 'red';
+          color = team === 'blue' ? '#3B82F6' : '#EF4444';
+        }
+      }
+
+      state.units.push({
+        uid: Math.random().toString(36).slice(2),
+        protoId: item.id,
+        isHybrid: !!item.isHybrid,
+        hybridData: item.isHybrid ? item : null,
+        name: item.name,
+        team,
+        color,
+        x: x + (Math.random() - 0.5) * 4,
+        y: y + (Math.random() - 0.5) * 4,
+        vx: 0,
+        vy: 0,
+        hp: item.hp,
+        maxHp: item.hp,
+        dmg: item.dmg,
+        speed: item.speed,
+        range: item.range,
+        cooldown: item.cooldown,
+        timer: Math.floor(Math.random() * 15),
+        radius: item.radius,
+        proj: item.proj || null,
+        flying: !!item.flying,
+        armor: item.armor || 0,
+        healer: !!item.healer,
+        suicideBoom: !!item.suicideBoom,
+        aoeMelee: !!item.aoeMelee,
+        lifesteal: !!item.lifesteal,
+        splits: !!item.splits,
+        swimsFast: !!item.swimsFast,
+        spikeBurst: !!item.spikeBurst,
+        burn: !!item.burn,
+        crit: !!item.crit,
+        walkPhase: Math.random() * Math.PI * 2,
+        facing: team === 'red' ? -1 : 1,
+        stunTimer: 0,
+        freezeTimer: 0,
+        burnTimer: 0
+      });
+      sfx.pop();
+    }
+
+    function getPointerCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      state.isDrawing = true;
+      const pos = getPointerCoords(e);
+      state.pointerPos = pos;
+      state.lastDrawPos = pos;
+      spawnAt(pos.x, pos.y);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const pos = getPointerCoords(e);
+      state.pointerPos = pos;
+      if (!state.isDrawing) return;
+
+      const stepDist = state.eraserActive ? 14 : 26;
+      if (!state.lastDrawPos || Math.hypot(pos.x - state.lastDrawPos.x, pos.y - state.lastDrawPos.y) >= stepDist) {
+        spawnAt(pos.x, pos.y);
+        state.lastDrawPos = pos;
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.isDrawing = false;
+      state.lastDrawPos = null;
+    });
+
+    // =========================================================================
+    // 11. COMBAT, TERRAIN INTERACTIONS & PARTICLE PHYSICS
+    // =========================================================================
+    function addParticles(x, y, color, count = 8, speed = 3.2) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (0.4 + Math.random() * 0.8) * speed;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2 + Math.random() * 3,
+          color,
+          life: 22 + Math.random() * 14
+        });
+      }
+    }
+
+    function triggerExplosion(x, y, radius, damage, sourceTeam = null) {
+      sfx.boom();
+      state.screenShake = Math.min(12, state.screenShake + 6);
+      addParticles(x, y, '#F97316', 18, 5);
+      addParticles(x, y, '#FACC15', 12, 3.8);
+
+      state.units.forEach(u => {
+        const d = Math.hypot(u.x - x, u.y - y);
+        if (d <= radius) {
+          const falloff = 1 - (d / radius) * 0.45;
+          damageUnit(u, damage * falloff, sourceTeam);
+          const ang = Math.atan2(u.y - y, u.x - x);
+          u.vx += Math.cos(ang) * 5;
+          u.vy += Math.sin(ang) * 5;
+        }
+      });
+
+      // Chain-react TNT barrels
+      state.terrains.forEach(t => {
+        if (t.type === 'barrel' && t.hp > 0 && Math.hypot(t.x - x, t.y - y) <= radius) {
+          t.hp = 0;
+          setTimeout(() => triggerExplosion(t.x, t.y, 75, 85, sourceTeam), 90);
+        }
+      });
+    }
+
+    function damageUnit(target, rawDmg, attackerTeam = null) {
+      if (target.hp <= 0) return;
+      const mitigated = rawDmg * (1 - (target.armor || 0));
+      target.hp -= mitigated;
+      addParticles(target.x, target.y, target.color, 3, 2);
+
+      // Earn coins steadily from action in Sandbox!
+      state.coinProgress += mitigated;
+      if (state.coinProgress >= 140) {
+        const earned = Math.floor(state.coinProgress / 140);
+        state.coinProgress %= 140;
+        state.coins += earned;
+        updateCoinDisplays();
+      }
+
+      if (target.hp <= 0) {
+        addParticles(target.x, target.y, target.color, 12, 3.6);
+
+        // Slime splits into 2 mini slimes!
+        if (target.splits && !target.isMini) {
+          for (let s = -1; s <= 1; s += 2) {
+            state.units.push({
+              ...target,
+              uid: Math.random().toString(36).slice(2),
+              x: target.x + s * 10,
+              y: target.y + s * 6,
+              hp: 55,
+              maxHp: 55,
+              dmg: 10,
+              radius: 9,
+              isMini: true,
+              splits: false
+            });
+          }
+        }
+
+        // Pufferfish needle burst!
+        if (target.spikeBurst) {
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8;
+            state.projectiles.push({
+              x: target.x,
+              y: target.y,
+              vx: Math.cos(a) * 5,
+              vy: Math.sin(a) * 5,
+              dmg: 16,
+              team: target.team,
+              type: 'needle',
+              life: 28
+            });
+          }
+        }
+      }
+    }
+
+    function isHostile(u1, u2) {
+      if (u1.uid === u2.uid) return false;
+      if (!state.teamBattle) return true; // Everyone fights everyone when Team Battle is OFF!
+      return u1.team !== u2.team;
+    }
+
+    function updateSimulation() {
+      if (state.screenShake > 0) state.screenShake *= 0.85;
+
+      // Update particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.92;
+        p.vy *= 0.92;
+        p.life--;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      if (state.paused) return;
+
+      // Clean destroyed terrain
+      state.terrains = state.terrains.filter(t => t.hp > 0);
+
+      // Update Units
+      for (let i = 0; i < state.units.length; i++) {
+        const u = state.units[i];
+        if (u.hp <= 0) continue;
+
+        if (u.burnTimer > 0) {
+          u.burnTimer--;
+          if (u.burnTimer % 15 === 0) damageUnit(u, 4);
+        }
+
+        if (u.freezeTimer > 0) {
+          u.freezeTimer--;
+          continue;
+        }
+
+        if (u.stunTimer > 0) {
+          u.stunTimer--;
+          u.walkPhase += 0.5;
+          continue;
+        }
+
+        // Terrain effects under unit
+        let speedMult = 1;
+        if (!u.flying) {
+          for (let t of state.terrains) {
+            const dist = Math.hypot(u.x - t.x, u.y - t.y);
+            if (dist < t.r + u.radius * 0.6) {
+              if (t.type === 'water') {
+                speedMult = u.swimsFast ? 1.45 : 0.48;
+              } else if (t.type === 'ice') {
+                speedMult = 1.65;
+              } else if (t.type === 'mine' && t.hp > 0) {
+                t.hp = 0;
+                triggerExplosion(t.x, t.y, 68, 80);
+              } else if (t.type === 'banana' && t.hp > 0) {
+                t.hp = 0;
+                u.stunTimer = 55;
+                u.vx += (Math.random() - 0.5) * 7;
+                u.vy += (Math.random() - 0.5) * 7;
+                addParticles(t.x, t.y, '#FACC15', 6, 2.5);
+              } else if (t.type === 'healpad') {
+                if (u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + 0.35);
+              } else if (t.type === 'bouncepad') {
+                u.vx += u.facing * 7.5;
+                u.vy += (Math.random() - 0.5) * 3;
+                sfx.pop();
+              } else if (t.type === 'wall' || t.type === 'tree') {
+                const pushAng = Math.atan2(u.y - t.y, u.x - t.x);
+                u.x += Math.cos(pushAng) * 2.2;
+                u.y += Math.sin(pushAng) * 2.2;
+              }
+            }
+          }
+        }
+
+        // Find nearest target (or wounded ally if healer)
+        let target = null;
+        let bestDist = Infinity;
+
+        if (u.healer) {
+          for (let other of state.units) {
+            if (other.uid !== u.uid && other.hp > 0 && other.hp < other.maxHp && !isHostile(u, other)) {
+              const d = Math.hypot(other.x - u.x, other.y - u.y);
+              if (d < bestDist) {
+                bestDist = d;
+                target = other;
+              }
+            }
+          }
+        }
+
+        if (!target) {
+          for (let other of state.units) {
+            if (other.hp > 0 && isHostile(u, other)) {
+              const d = Math.hypot(other.x - u.x, other.y - u.y);
+              if (d < bestDist) {
+                bestDist = d;
+                target = other;
+              }
+            }
+          }
+        }
+
+        // Soft separation from neighbors
+        for (let j = i + 1; j < state.units.length; j++) {
+          const o = state.units[j];
+          if (o.hp <= 0) continue;
+          const dx = u.x - o.x;
+          const dy = u.y - o.y;
+          const d = Math.hypot(dx, dy);
+          const minSep = u.radius + o.radius;
+          if (d > 0 && d < minSep) {
+            const push = (minSep - d) * 0.14;
+            const nx = dx / d;
+            const ny = dy / d;
+            u.x += nx * push;
+            u.y += ny * push;
+            o.x -= nx * push;
+            o.y -= ny * push;
+          }
+        }
+
+        if (u.timer > 0) u.timer--;
+
+        if (target) {
+          const dx = target.x - u.x;
+          const dy = target.y - u.y;
+          const dist = Math.hypot(dx, dy);
+          if (Math.abs(dx) > 1) u.facing = dx >= 0 ? 1 : -1;
+
+          if (dist > u.range) {
+            const ang = Math.atan2(dy, dx);
+            u.vx += Math.cos(ang) * u.speed * speedMult * 0.28;
+            u.vy += Math.sin(ang) * u.speed * speedMult * 0.28;
+            u.walkPhase += 0.25 * speedMult;
+          } else if (u.timer <= 0) {
+            u.timer = u.cooldown;
+
+            if (u.healer && !isHostile(u, target)) {
+              target.hp = Math.min(target.maxHp, target.hp + 18);
+              addParticles(target.x, target.y, '#10B981', 6, 2);
+              sfx.pop();
+            } else if (u.suicideBoom) {
+              u.hp = 0;
+              triggerExplosion(u.x, u.y, 70, u.dmg, u.team);
+            } else if (u.proj) {
+              const ang = Math.atan2(dy, dx);
+              const spd = u.proj === 'bullet' ? 8.5 : u.proj === 'arrow' ? 6.5 : 5.2;
+              state.projectiles.push({
+                x: u.x,
+                y: u.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                dmg: u.dmg,
+                team: u.team,
+                type: u.proj,
+                life: 70
+              });
+              sfx.shoot();
+            } else {
+              // Melee attack
+              let hitDmg = u.crit && Math.random() < 0.35 ? u.dmg * 1.8 : u.dmg;
+              if (u.aoeMelee) {
+                state.units.forEach(e => {
+                  if (e.hp > 0 && isHostile(u, e) && Math.hypot(e.x - u.x, e.y - u.y) <= u.range + 16) {
+                    damageUnit(e, hitDmg, u.team);
+                  }
+                });
+              } else {
+                damageUnit(target, hitDmg, u.team);
+              }
+
+              if (u.burn) target.burnTimer = 60;
+              if (u.lifesteal) u.hp = Math.min(u.maxHp, u.hp + hitDmg * 0.35);
+              sfx.hit();
+            }
+          }
+        }
+
+        // Apply velocity & damping
+        u.x += u.vx;
+        u.y += u.vy;
+        u.vx *= 0.78;
+        u.vy *= 0.78;
+
+        // Keep inside screen bounds
+        u.x = Math.max(20, Math.min(W - 20, u.x));
+        u.y = Math.max(58, Math.min(H - 95, u.y));
+      }
+
+      // Update Projectiles
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const p = state.projectiles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+
+        let hitSomething = false;
+
+        // Check terrain collision (walls/barrels)
+        for (let t of state.terrains) {
+          if ((t.type === 'wall' || t.type === 'barrel' || t.type === 'tree') && Math.hypot(p.x - t.x, p.y - t.y) < t.r) {
+            t.hp -= p.dmg;
+            if (t.type === 'barrel' && t.hp <= 0) {
+              triggerExplosion(t.x, t.y, 75, 85, p.team);
+            }
+            hitSomething = true;
+            break;
+          }
+        }
+
+        // Check unit collision
+        if (!hitSomething) {
+          for (let u of state.units) {
+            if (u.hp > 0 && (!state.teamBattle || u.team !== p.team) && Math.hypot(p.x - u.x, p.y - u.y) < u.radius + 5) {
+              if (p.type === 'fireball' || p.type === 'cannonball') {
+                triggerExplosion(p.x, p.y, 55, p.dmg, p.team);
+              } else {
+                damageUnit(u, p.dmg, p.team);
+                if (p.type === 'icebolt') u.freezeTimer = 55;
+                if (p.type === 'venom') u.burnTimer = 50;
+                sfx.hit();
+              }
+              hitSomething = true;
+              break;
+            }
+          }
+        }
+
+        if (hitSomething || p.life <= 0) {
+          state.projectiles.splice(i, 1);
+        }
+      }
+
+      // Remove dead units
+      state.units = state.units.filter(u => u.hp > 0);
+    }
+
+    // =========================================================================
+    // 12. RENDER LOOP (CLEAN WHITE SKETCHBOOK CANVAS LIKE NEAL.FUN)
+    // =========================================================================
+    function renderScene() {
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.screenShake > 0.3) {
+        ctx.translate(
+          (Math.random() - 0.5) * state.screenShake,
+          (Math.random() - 0.5) * state.screenShake
+        );
+      }
+
+      // Subtle center divider line only when Split Team Battle is active
+      if (state.teamBattle && state.spawnTeamMode === 'split') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5, 60);
+        ctx.lineTo(W * 0.5, H - 105);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1. Render Terrain Items
+      state.terrains.forEach(t => {
+        drawTerrainSprite(ctx, t.type, t.x, t.y, t.r);
+      });
+
+      // 2. Render Units (Sorted by Y for clean 2.5D depth)
+      const sortedUnits = [...state.units].sort((a, b) => a.y - b.y);
+      sortedUnits.forEach(u => {
+        ctx.save();
+        ctx.translate(u.x, u.y);
+        drawEntityArt(ctx, u.protoId, u.color, u.walkPhase, u.facing, u.isHybrid, u.hybridData);
+
+        // Ice cube overlay if frozen
+        if (u.freezeTimer > 0) {
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(-11, -12, 22, 24);
+          ctx.strokeRect(-11, -12, 22, 24);
+        }
+
+        // Minimal HP bar if damaged
+        if (u.hp < u.maxHp) {
+          const bw = 20;
+          const pct = Math.max(0, u.hp / u.maxHp);
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          ctx.fillRect(-bw / 2, -18, bw, 3);
+          ctx.fillStyle = u.color;
+          ctx.fillRect(-bw / 2, -18, bw * pct, 3);
+        }
+        ctx.restore();
+      });
+
+      // 3. Render Projectiles
+      state.projectiles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (p.type === 'fireball' || p.type === 'firebreath') {
+          ctx.fillStyle = '#F97316';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'icebolt') {
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'venom') {
+          ctx.fillStyle = '#22C55E';
+          ctx.beginPath();
+          ctx.arc(0, 0, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'cannonball') {
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#1A1A1A';
+          ctx.lineWidth = 2;
+          const ang = Math.atan2(p.vy, p.vx);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(-6, 0);
+          ctx.lineTo(6, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 4. Render Ink/Explosion Particles
+      state.particles.forEach(pt => {
+        ctx.globalAlpha = Math.min(1, pt.life / 12);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 5. Subtle Cursor Ring (like the green/blue cursor circle in Neal.fun screenshot)
+      if (state.pointerPos.x > 0 && state.pointerPos.y > 0) {
+        ctx.save();
+        ctx.strokeStyle = state.eraserActive
+          ? 'rgba(239, 68, 68, 0.5)'
+          : !state.teamBattle
+          ? 'rgba(16, 185, 129, 0.45)'
+          : state.spawnTeamMode === 'red' || (state.spawnTeamMode === 'split' && state.pointerPos.x >= W * 0.5)
+          ? 'rgba(239, 68, 68, 0.4)'
+          : 'rgba(59, 130, 246, 0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(state.pointerPos.x, state.pointerPos.y, state.eraserActive ? 24 : 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Update live unit counters
+      const blueCount = state.units.filter(u => u.team === 'blue').length;
+      const redCount = state.units.filter(u => u.team === 'red').length;
+      const counterPill = document.getElementById('liveCounterPill');
+      if (state.teamBattle) {
+        counterPill.innerHTML = `<span class="text-blue-600">Blue: ${blueCount}</span><span>•</span><span class="text-red-500">Red: ${redCount}</span>`;
+      } else {
+        counterPill.innerHTML = `<span class="text-emerald-600">FFA Fighters: ${state.units.length}</span>`;
+      }
+    }
+
+    function gameLoop() {
+      updateSimulation();
+      renderScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Start game on load
+    window.onload = function () {
+      updateCoinDisplays();
+      renderDock();
+      gameLoop();
+    };
+  </script>
+</body>
+</html>
