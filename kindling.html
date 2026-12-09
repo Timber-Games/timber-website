@@ -116,7 +116,11 @@
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 40px;
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .article-card:hover {
+            border-color: var(--accent-color);
         }
 
         .article-meta {
@@ -138,9 +142,62 @@
 
         .article-card p {
             font-size: 0.95rem;
-            line-height: 1.65;
+            line-height: 1.7;
             color: var(--subtext-color);
-            margin: 0 0 24px 0;
+            margin: 0 0 20px 0;
+        }
+
+        .article-highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin: 24px 0 28px 0;
+            padding: 18px;
+            background: rgba(217, 119, 87, 0.06);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .highlight-item {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+
+        .highlight-item span {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-color);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .article-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-accent {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-accent:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
         }
 
         .read-more {
@@ -171,6 +228,13 @@
             text-decoration: none;
             border-bottom: 1px solid var(--border-color);
         }
+
+        @media (max-width: 640px) {
+            .page-wrapper { padding: 0 20px; }
+            main { padding: 110px 0 60px 0; }
+            .article-card { padding: 26px; }
+            footer { flex-direction: column; gap: 12px; text-align: center; }
+        }
     </style>
 </head>
 <body>
@@ -180,18 +244,51 @@
 
     <div class="page-wrapper">
         <main>
-            <div class="eyebrow">Dispatches & Devlogs</div>
+            <div class="eyebrow">Dispatches &amp; Devlogs</div>
             <h1>Kindling</h1>
 
             <div class="article-feed">
-                <div class="article-card">
+                <!-- NEW ROOKLY v10.0 RELEASE ARTICLE -->
+                <article class="article-card">
+                    <div class="article-meta">Release &amp; Devlog &bull; December 2026</div>
+                    <h2>Rookly Chess Is Here: Introducing v10.0 Mega</h2>
+                    <p>
+                        We are excited to release <strong>Rookly v10.0 Mega</strong>, our self-contained AI Chess Studio built for rapid improvement, tactical experimentation, and competitive progression. Designed to run cleanly right in your browser or offline as a single portable HTML file, Rookly pairs real-time move evaluation with expressive arcade and training modes.
+                    </p>
+                    <p>
+                        Every move you play is evaluated across <strong>12 distinct quality tiers</strong>—from <em>Genius (!!!)</em> and <em>Brilliant (!!)</em> sacrifices to <em>Great (!)</em>, <em>Book</em>, <em>Best (★)</em>, and <em>Checkmate (#)</em>—alongside dual real-time meters for <strong>Move Risk</strong> and <strong>Tactical Sharpness</strong>. After every match, dive into the AI Game Review with an evaluation momentum sparkline, phase-by-phase accuracy splits, and one-click mistake retries.
+                    </p>
+
+                    <div class="article-highlights">
+                        <div class="highlight-item">
+                            <span>7 Game Modes</span>
+                            Rated Bots (250–3000 Elo), 5M Checkmate Challenge, Survival Gauntlet, King of the Hill, Chaos960, Puzzles &amp; Pass-and-Play.
+                        </div>
+                        <div class="highlight-item">
+                            <span>Elo &amp; Quests</span>
+                            Earn dynamic Elo ratings, unlock achievements, complete daily quests, and customize boards in the Studio Shop.
+                        </div>
+                        <div class="highlight-item">
+                            <span>Portable Release</span>
+                            Available now as a direct single-file HTML download with full changelog notes on our Games page.
+                        </div>
+                    </div>
+
+                    <div class="article-actions">
+                        <a href="games.html" class="btn-accent">Download Rookly v10.0 &rarr;</a>
+                        <a href="games.html" class="read-more">View Full Changelog &rarr;</a>
+                    </div>
+                </article>
+
+                <!-- EXISTING BATTLE IT OUT ARTICLE -->
+                <article class="article-card">
                     <div class="article-meta">Announcement &bull; 2026</div>
                     <h2>Announcing Battle It Out: Our New Arena Strategy Game</h2>
                     <p>
                         Today, we are thrilled to pull back the curtain on our upcoming flagship project: <strong>Battle It Out</strong>. Drawing inspiration from classic tactical lane battlers like Clash Royale, Battle It Out focuses on fast-paced tactical engagement, progressive level design, and deep character strategies. We are building something intense, balanced, and deliberately crafted from the ground up. More info is coming soon—stay tuned as we share deep dives into our mechanics and early design iterations.
                     </p>
                     <a href="games.html" class="read-more">View Game Profile &rarr;</a>
-                </div>
+                </article>
             </div>
         </main>
 
@@ -203,18 +300,24 @@
 
     <script>
         fetch('navbar.html')
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok) throw new Error('Navbar not found');
+                return response.text();
+            })
             .then(data => {
                 document.getElementById('navbar-placeholder').innerHTML = data;
                 const header = document.getElementById('siteHeader');
-                window.addEventListener('scroll', () => {
-                    if (window.scrollY > 30) {
-                        header.classList.add('scrolled');
-                    } else {
-                        header.classList.remove('scrolled');
-                    }
-                });
-            });
+                if (header) {
+                    window.addEventListener('scroll', () => {
+                        if (window.scrollY > 30) {
+                            header.classList.add('scrolled');
+                        } else {
+                            header.classList.remove('scrolled');
+                        }
+                    });
+                }
+            })
+            .catch(() => {});
     </script>
 
     <script>
