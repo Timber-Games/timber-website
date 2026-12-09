@@ -7,7 +7,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -51,6 +51,66 @@
             overflow-x: hidden;
         }
 
+        /* Scrolling Announcement Ticker Banner */
+        .announcement-banner {
+            position: relative;
+            z-index: 20;
+            display: block;
+            width: 100%;
+            background-color: var(--accent-color);
+            color: #FAF9F5;
+            text-decoration: none;
+            overflow: hidden;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(20, 20, 19, 0.15);
+            transition: filter 0.2s ease;
+        }
+
+        .announcement-banner:hover {
+            filter: brightness(1.06);
+        }
+
+        .announcement-banner:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: tickerScroll 26s linear infinite;
+        }
+
+        .marquee-group {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            padding-right: 36px;
+        }
+
+        .marquee-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .marquee-cta {
+            background: rgba(20, 20, 19, 0.22);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
         #webgl-bg {
             position: fixed;
             top: 0;
@@ -72,7 +132,7 @@
             min-height: 100vh;
         }
 
-        main { padding: 160px 0 80px 0; }
+        main { padding: 120px 0 80px 0; }
 
         h1 {
             font-family: 'Newsreader', Georgia, serif;
@@ -230,9 +290,35 @@
             text-decoration: none;
             border-bottom: 1px solid var(--border-color);
         }
+
+        @media (max-width: 768px) {
+            .page-wrapper { padding: 0 20px; }
+            main { padding: 80px 0 50px 0; }
+            .hero-media-container { height: 320px; }
+            .footer-columns { grid-template-columns: 1fr 1fr; gap: 28px; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+        }
     </style>
 </head>
 <body>
+
+    <!-- Scrolling Announcement Banner linking to Games Page -->
+    <a href="games.html" class="announcement-banner" aria-label="Rookly Chess is here! Visit the Games page">
+        <div class="marquee-track">
+            <div class="marquee-group">
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Play &amp; Download v10 &rarr;</span></span>
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Explore Games &rarr;</span></span>
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Play &amp; Download v10 &rarr;</span></span>
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Explore Games &rarr;</span></span>
+            </div>
+            <div class="marquee-group" aria-hidden="true">
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Play &amp; Download v10 &rarr;</span></span>
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Explore Games &rarr;</span></span>
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Play &amp; Download v10 &rarr;</span></span>
+                <span class="marquee-item"><span>&#9820;</span> ROOKLY CHESS IS HERE! <span class="marquee-cta">Explore Games &rarr;</span></span>
+            </div>
+        </div>
+    </a>
 
     <canvas id="webgl-bg"></canvas>
     <div id="navbar-placeholder"></div>
@@ -303,18 +389,24 @@
 
     <script>
         fetch('navbar.html')
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok) throw new Error('Navbar not found');
+                return response.text();
+            })
             .then(data => {
                 document.getElementById('navbar-placeholder').innerHTML = data;
                 const header = document.getElementById('siteHeader');
-                window.addEventListener('scroll', () => {
-                    if (window.scrollY > 30) {
-                        header.classList.add('scrolled');
-                    } else {
-                        header.classList.remove('scrolled');
-                    }
-                });
-            });
+                if (header) {
+                    window.addEventListener('scroll', () => {
+                        if (window.scrollY > 30) {
+                            header.classList.add('scrolled');
+                        } else {
+                            header.classList.remove('scrolled');
+                        }
+                    });
+                }
+            })
+            .catch(() => {});
     </script>
 
     <script>
